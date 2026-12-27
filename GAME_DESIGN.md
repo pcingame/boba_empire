@@ -1353,3 +1353,10 @@ Sang tuần mới (UTC, như nhiệm vụ tuần) chốt số liệu tuần vừ
 (ưu tiên sau tiền offline, trước "Có gì mới"; chưa hiện thì giữ chờ lần sau). Số liệu = bộ đếm tích lũy trừ mốc chụp đầu tuần (`recapBase`), không thêm hook.
 Mục bằng 0 ẩn (trừ Xu); tuần không làm gì thì không bật popup. `lib/core/recap.dart`, `lib/ui/recap_dialog.dart`. Ceiling: Xu kiếm được lấy từ
 `lifetimeEarnings` (double), người chơi số rất lớn có thể mất độ chính xác ở số nhỏ; chưa có nút chia sẻ và chưa có tổng kết tháng.
+
+## Mở dần màn chính cho người mới (1.0.15)
+
+- `lib/state/feature_gate.dart`: GĐ2 mở Nhiệm vụ & Quà, Trò chơi; GĐ3 mở Sưu tập, Quán của tôi, Nhượng quyền; GĐ4 mở Thi đấu, Cộng đồng. Shop và Cài đặt luôn có.
+- Đã từng Nhượng quyền hoặc Kỷ Nguyên thì luôn mở hết (giai đoạn bị đưa về 1). Máy đã có save trước bản này không bị ẩn gì.
+- Mục mới mở có chấm ở góc trái tới lần bấm đầu. Tắt cả cơ chế từ xa: `progressiveUi` = 0.
+- Sau chương 2 mời bật thông báo; sau chương 4 (hoặc lần Nhượng quyền kế tiếp của người chơi cũ) xin đánh giá App Store. Mỗi thứ một lần mỗi máy.

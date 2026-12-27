@@ -54,10 +54,12 @@ Không cần thêm trường save. Cần test riêng: người chơi cũ đã nh
 
 Mốc đã chốt theo số liệu: GĐ1 phải thật gọn vì đó là nơi mất nhiều người nhất.
 
-- [ ] Hàm thuần `featureUnlocked(...)` trong `lib/core/`, dùng chung cho thanh dưới, chip, menu Trò chơi.
-- [ ] Mục chưa mở: ẩn hẳn, không để ổ khoá xám. Mục mới mở: chấm "mới" cho tới lần bấm đầu.
-- [ ] Mốc chỉnh được qua Remote Config (`lib/data/remote_balance.dart`) để không phải nộp bản mới khi vặn số.
-- [ ] Rà các lối vào khác tới tính năng đang ẩn: nhiệm vụ ngày/tuần (có pha chế, Trân Châu Rơi, Chợ), banner Chợ, popup, thông báo. Nhiệm vụ không được đòi thứ chưa mở.
+- [x] Hàm thuần `featureUnlocked(...)` trong `lib/state/feature_gate.dart`, dùng chung cho thanh dưới, chip, menu Trò chơi.
+- [x] Mục chưa mở: ẩn hẳn, không để ổ khoá xám. Mục mới mở: chấm "mới" cho tới lần bấm đầu.
+- [x] Tắt được cả cơ chế qua Remote Config (`progressiveUi` = 0). Từng mốc giai đoạn thì cố định trong code.
+- [x] Rà các lối vào khác: banner Chợ đợi GĐ3, banner dịp lễ đợi GĐ2; nhiệm vụ ngày chỉ dùng mục đã mở ở GĐ2. Nhiệm vụ tuần loại Nhượng quyền/Chợ có thể hiện ở GĐ2 (còn cả tuần để tới GĐ3, giữ nguyên).
+- [x] Người có save trước bản này: không ẩn gì (`progressive_ui` chỉ bật khi máy chưa có save).
+- [x] Mời bật thông báo sau khi mở GĐ2; xin đánh giá App Store sau Nhượng quyền (mỗi thứ một lần).
 
 **Xong khi:** save mới chỉ thấy đúng mục của GĐ1; save cũ thấy đủ như 1.0.14; test cho từng mốc và cho người đã nhượng quyền.
 
