@@ -15,6 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'share_test_helper.dart';
+
 Widget _app(ProviderContainer c, Widget home) => UncontrolledProviderScope(
       container: c,
       child: MaterialApp(
@@ -141,12 +143,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('collection-share')));
     await tester.pumpAndSettle();
-    // toImage cần engine thật → chạy ngoài FakeAsync.
-    await tester.runAsync(() async {
-      await tester.tap(find.byIcon(Icons.ios_share).last);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await tester.pump();
+    await tapShareAndWait(tester, () => png != null);
     expect(png, isNotNull);
     expect(png!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]); // chữ ký PNG
     expect(png!.length, greaterThan(1000));
@@ -158,6 +155,7 @@ void main() {
 
   testWidgets('chia sẻ ảnh lỗi (share sheet ném): báo lỗi, không crash',
       (tester) async {
+    var called = false;
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     await GameStorage(prefs)
@@ -165,17 +163,16 @@ void main() {
     final c = ProviderContainer(overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       clockProvider.overrideWithValue(() => 0),
-      shareImageProvider.overrideWithValue((_, _, _, _) async => throw 'boom'),
+      shareImageProvider.overrideWithValue((_, _, _, _) async {
+        called = true;
+        throw 'boom';
+      }),
     ]);
     await tester.pumpWidget(_app(c, const AccessoryInventoryPage()));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('collection-share')));
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(find.byIcon(Icons.ios_share).last);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await tester.pump();
+    await tapShareAndWait(tester, () => called);
     expect(find.textContaining('Không chia sẻ được'), findsOneWidget);
     expect(tester.takeException(), isNull);
     c.dispose();

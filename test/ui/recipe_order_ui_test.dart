@@ -27,6 +27,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'share_test_helper.dart';
+
 const _day = 24 * 60 * 60 * 1000;
 
 RecipeCatalog _catalog() => RecipeCatalog.fromJson(
@@ -931,11 +933,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('cup-card-name')), findsOneWidget);
       expect(tester.widget<Text>(find.byKey(const Key('cup-card-name'))).data, o.recipe.name);
-      await tester.runAsync(() async {
-        await tester.tap(find.byIcon(Icons.ios_share).last);
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-      });
-      await tester.pump();
+      await tapShareAndWait(tester, () => png != null);
       expect(png!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
       expect(caption, contains(o.recipe.name));
       expect(caption, contains('bobaempiregame.com'));
@@ -944,6 +942,7 @@ void main() {
     });
 
     testWidgets('đơn sai → không có nút Khoe ly; chia sẻ lỗi → báo lỗi, không crash', (tester) async {
+      var called = false;
       await _pump(tester, size: const Size(400, 1000), share: (_, _, _, _) async => throw 'boom');
       final o = _expected(1).first;
       final i = o.recipe.ingredients.first;
@@ -953,15 +952,14 @@ void main() {
       expect(find.byKey(const Key('order-share')), findsNothing);
       await _teardown(tester);
 
-      await _pump(tester, size: const Size(400, 1000), share: (_, _, _, _) async => throw 'boom');
+      await _pump(tester, size: const Size(400, 1000), share: (_, _, _, _) async {
+        called = true;
+        throw 'boom';
+      });
       await _serveExact(tester, o);
       await tester.tap(find.byKey(const Key('order-share')));
       await tester.pumpAndSettle();
-      await tester.runAsync(() async {
-        await tester.tap(find.byIcon(Icons.ios_share).last);
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-      });
-      await tester.pump();
+      await tapShareAndWait(tester, () => called);
       expect(find.textContaining('Không chia sẻ được'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await _teardown(tester);

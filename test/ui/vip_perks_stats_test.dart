@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'share_test_helper.dart';
+
 const _day = 24 * 3600 * 1000;
 
 Future<ProviderContainer> _open(WidgetTester tester, void Function(BuildContext) show,
@@ -106,11 +108,7 @@ void main() {
     });
     expect(find.text('4'), findsWidgets); // ngày chơi = 4
     expect(find.text('12.35K'), findsOneWidget);
-    await tester.runAsync(() async {
-      await tester.tap(find.byIcon(Icons.ios_share).last);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await tester.pump();
+    await tapShareAndWait(tester, () => png != null);
     expect(png, isNotNull);
     expect(png!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
     expect(caption, contains('4 ngày'));
