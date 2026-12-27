@@ -194,7 +194,7 @@ void main() {
     await _end(tester, c);
   });
 
-  testWidgets('hướng dẫn lần đầu chưa xong: cutscene mở đầu vẫn được hiện', (tester) async {
+  testWidgets('hướng dẫn lần đầu chưa xong: chương sau Chương 1 vẫn được hiện', (tester) async {
     debugAutoShowTutorial = true;
     final c = await _launch(tester, tutorialSeen: false, story: true);
     expect(find.byKey(_story), findsOneWidget);

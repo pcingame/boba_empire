@@ -22,6 +22,7 @@ class _FakeCloudSave extends CloudSaveController {
 
 const _closeKey = Key('how-to-play-close');
 const _bubble = Key('ftue-bubble');
+const _story = Key('story-continue');
 
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
@@ -78,6 +79,27 @@ void main() {
     expect(find.byKey(const Key('ftue-ring')), findsOneWidget);
     expect(c.read(gameControllerProvider).tutorialSeen, isFalse,
         reason: 'chưa xong thì chưa đánh dấu đã xem');
+    await _end(tester);
+  });
+
+  testWidgets('người mới: cutscene mở đầu đợi tới khi đã mua nâng cấp đầu tiên và xong hướng dẫn', (tester) async {
+    debugAutoShowStory = true;
+    addTearDown(() => debugAutoShowStory = false);
+    final c = await _pump(tester);
+    expect(find.byKey(_bubble), findsOneWidget);
+    expect(find.byKey(_story), findsNothing, reason: 'được chạm cốc ngay, chưa phải đọc');
+
+    final ctrl = c.read(gameControllerProvider.notifier);
+    ctrl.markTutorialSeen(); // bấm "Bỏ qua" khi chưa mua gì
+    await tester.pumpAndSettle();
+    expect(find.byKey(_story), findsNothing, reason: 'bỏ qua hướng dẫn là muốn chơi, chưa phải muốn đọc');
+
+    while (c.read(gameControllerProvider).levelOf('tra_den') == 0) {
+      ctrl.tapCup();
+      ctrl.buy('tra_den');
+    }
+    await tester.pumpAndSettle();
+    expect(find.byKey(_story), findsOneWidget);
     await _end(tester);
   });
 

@@ -157,9 +157,9 @@ class _HomePageState extends ConsumerState<HomePage>
       unawaited(ref.read(guildControllerProvider.notifier).syncBuff());
       unawaited(ref.read(guildControllerProvider.notifier).syncAlerts());
       unawaited(ref.read(lbRewardsControllerProvider.notifier).refresh());
-      final chapter = state.pendingStoryChapterId;
+      final chapter = _storyDue(state);
       // Hướng dẫn lần đầu là lớp phủ trên màn chơi (TutorialOverlay), không phải
-      // popup. Chưa xong thì chỉ cho cutscene mở đầu hiện; mọi popup khác chờ.
+      // popup. Chưa xong thì mọi popup khác chờ (cutscene mở đầu cũng chờ, xem [_storyDue]).
       // Vẫn ghi nhớ phiên bản (không bật "Có gì mới"), để lần mở sau người mới
       // không bị nhầm là "vừa cập nhật".
       if (debugAutoShowTutorial && !state.tutorialSeen) {
@@ -437,6 +437,16 @@ class _HomePageState extends ConsumerState<HomePage>
   /// Sau khi đóng, tự "rút" tiếp chương/sự kiện còn chờ — vì `ref.listen` chỉ
   /// bắt lúc GIÁ TRỊ ĐỔI, nên nhiều chương dồn (mở app sau khi vắng, nhảy nhiều
   /// giai đoạn) sẽ không tự nối nếu không có bước này.
+  /// Chương đang chờ và ĐƯỢC phép tự hiện lúc này. Cutscene mở đầu (Chương 1) đợi người mới chạm cốc, mua nâng cấp đầu
+  /// tiên và xong hướng dẫn: số liệu 2026-12 có một nửa số người bỏ lần đầu thoát trước 1 phút, đừng bắt đọc trước khi chơi.
+  int? _storyDue(GameSnapshot s) {
+    final id = s.pendingStoryChapterId;
+    final hold = id == 1 &&
+        debugAutoShowTutorial &&
+        (!s.tutorialSeen || s.levelOf(Balance.generators.first.id) == 0);
+    return hold ? null : id;
+  }
+
   Future<void> _showStoryBeat(int chapterId) async {
     if (_storyDialogOpen || !mounted) return;
     _storyDialogOpen = true;
@@ -523,7 +533,7 @@ class _HomePageState extends ConsumerState<HomePage>
     // Chương cốt truyện tới hạn trong lúc chơi (mở giai đoạn, prestige, hạ đối
     // thủ) → bật cutscene.
     ref.listen(
-      gameControllerProvider.select((s) => s.pendingStoryChapterId),
+      gameControllerProvider.select(_storyDue),
       (previous, next) {
         if (debugAutoShowStory && next != null) _showStoryBeat(next);
       },
