@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:boba_empire/analytics/analytics.dart';
 import 'package:boba_empire/core/balance.dart';
 import 'package:boba_empire/iap/iap_products.dart';
 import 'package:boba_empire/iap/iap_service.dart';
@@ -28,7 +29,7 @@ class _FakeIap implements IapService {
   void emit(IapProduct p) => _c.add(p);
 }
 
-Future<ProviderContainer> _pump(WidgetTester tester, _FakeIap iap) async {
+Future<ProviderContainer> _pump(WidgetTester tester, _FakeIap iap, {AnalyticsLogger? analytics}) async {
   await tester.binding.setSurfaceSize(const Size(400, 800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   SharedPreferences.setMockInitialValues({});
@@ -39,6 +40,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, _FakeIap iap) async {
         sharedPreferencesProvider.overrideWithValue(prefs),
         clockProvider.overrideWithValue(() => 0),
         iapServiceProvider.overrideWithValue(iap),
+        if (analytics != null) analyticsProvider.overrideWithValue(analytics),
       ],
       child: const BobaEmpireApp(),
     ),
@@ -48,6 +50,29 @@ Future<ProviderContainer> _pump(WidgetTester tester, _FakeIap iap) async {
 }
 
 void main() {
+  testWidgets('purchase_delivered chỉ ghi khi mua mới, không ghi lúc khôi phục mỗi lần mở app', (tester) async {
+    final iap = _FakeIap();
+    final delivered = <Object?>[];
+    await _pump(tester, iap, analytics: (name, [params]) {
+      if (name == 'purchase_delivered') delivered.add(params?['product']);
+    });
+    for (final p in [
+      IapProduct.removeAds, IapProduct.removeAds, // lần 2 = khôi phục
+      IapProduct.starterPack, IapProduct.starterPack,
+      IapProduct.gemsSmall, IapProduct.gemsSmall, // tiêu hao: hai lần mua thật
+    ]) {
+      iap.emit(p);
+      await tester.pump();
+    }
+    expect(delivered, [
+      IapProduct.removeAds.id,
+      IapProduct.starterPack.id,
+      IapProduct.gemsSmall.id,
+      IapProduct.gemsSmall.id,
+    ]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('mua gói gems nhỏ lần đầu → +100 và thưởng gấp đôi +100', (tester) async {
     final iap = _FakeIap();
     final container = await _pump(tester, iap);

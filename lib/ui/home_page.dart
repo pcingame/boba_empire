@@ -263,7 +263,6 @@ class _HomePageState extends ConsumerState<HomePage>
   /// Trao thưởng cho một sản phẩm vừa mua/khôi phục. Idempotent: không báo trùng
   /// khi restore lặp lại lúc mở app.
   void _onPurchase(IapProduct product) {
-    ref.read(analyticsProvider)('purchase_delivered', {'product': product.id});
     final controller = ref.read(gameControllerProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
     String message;
@@ -310,7 +309,8 @@ class _HomePageState extends ConsumerState<HomePage>
         controller.buyVip();
         message = l10n.iapVipSnack;
     }
-    // Mua MỚI (các nhánh "đã có" ở trên đã return) → cộng điểm nạp, báo cấp VIP lên server.
+    // Mua MỚI (các nhánh "đã có" ở trên đã return) → ghi analytics, cộng điểm nạp, báo cấp VIP lên server.
+    ref.read(analyticsProvider)('purchase_delivered', {'product': product.id});
     controller.addVipExp(product.vipExp);
     unawaited(ref
         .read(flairCacheProvider.notifier)
@@ -325,11 +325,18 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (adBusy) return; // quảng cáo toàn màn hình, không phải rời game
+    final wasInBackground = _inBackground;
+    if (state == AppLifecycleState.resumed) _inBackground = false;
+    // Quảng cáo toàn màn hình, không phải rời game. Đã ghi nhận ra nền thì vẫn phải xử lý lúc về (game đang dừng chờ).
+    if (adBusy && !wasInBackground) return;
     final controller = ref.read(gameControllerProvider.notifier);
     switch (state) {
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
+        // Flutter bắn `hidden` cả lúc đi (hidden → paused) lẫn lúc VỀ (paused → hidden → inactive → resumed). Chỉ xử lý
+        // lần đầu: lưu lại lúc về sẽ đặt lastSeenMillis = bây giờ → mất sạch tiền offline và quà trở lại.
+        if (wasInBackground) return;
+        _inBackground = true;
         controller.saveNow(); // bắt cả trường hợp vuốt tắt app
         controller.endSession(); // ghi thời lượng session (analytics nhẹ)
         _wasPaused = true;
@@ -356,6 +363,7 @@ class _HomePageState extends ConsumerState<HomePage>
     }
   }
 
+  bool _inBackground = false;
   bool _wasPaused = false;
   bool _askedNotifyPermission = false;
 

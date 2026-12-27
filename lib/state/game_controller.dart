@@ -87,7 +87,7 @@ class GameController extends Notifier<GameSnapshot> {
   /// loadCloudConflictPending() cho lý do tách riêng khỏi [_game].
   int _cloudVersion = 0;
   bool _cloudConflictPending = false;
-  int _sessionStartMillis = 0;
+  int? _sessionStartMillis;
   late GameState _game;
   Timer? _timer;
   int _ticksSinceSave = 0;
@@ -1985,15 +1985,16 @@ class GameController extends Notifier<GameSnapshot> {
       _buyPerk(() => buyAscensionStarGain(_game));
 
   /// UI gọi khi app chuyển nền (AppLifecycleState.paused/hidden), CẠNH
-  /// saveNow() chứ không thay — ghi thời lượng session vừa chơi. Reset mốc
-  /// bắt đầu ngay để lần resume sau tính đúng (app không tự tạo phiên mới
-  /// qua build() nếu chỉ resume, không kill hẳn).
+  /// saveNow() chứ không thay — ghi thời lượng session vừa chơi. Phiên mới bắt
+  /// đầu ở [handleResume], nên thời gian ở nền không bị tính.
   void endSession() {
-    final seconds = (_clock() - _sessionStartMillis) / 1000;
+    final start = _sessionStartMillis;
+    if (start == null) return;
+    final seconds = (_clock() - start) / 1000;
     if (seconds > 0) {
       unawaited(_analytics?.log('session_end', {'seconds': seconds}));
     }
-    _sessionStartMillis = _clock();
+    _sessionStartMillis = null;
   }
 
   /// Lưu ngay — UI gọi khi app chuyển nền (AppLifecycleState.paused). Đẩy
@@ -2314,6 +2315,7 @@ class GameController extends Notifier<GameSnapshot> {
 
   /// UI gọi khi app trở lại foreground: bù tiền cho khoảng vừa ở nền.
   void handleResume() {
+    _sessionStartMillis ??= _clock(); // phiên mới; null = phiên trước đã chốt ở endSession
     _rollDaily();
     _offlineAwayMs = _clock() - _game.lastSeenMillis;
     _offlineEarned = applyOfflineEarnings(
@@ -2796,6 +2798,9 @@ class GameController extends Notifier<GameSnapshot> {
   }
 
   void _onTick() {
+    // Đang ở nền (đã chốt phiên): để handleResume tính theo luật offline. Nếu nhịp này chạy trước `resumed`, nó sẽ trả
+    // cả quãng vắng theo giá online (không trần) rồi nuốt mất popup tiền offline và quà trở lại.
+    if (_sessionStartMillis == null) return;
     _rollDaily();
     final now = _clock();
     final dt = (now - _game.lastSeenMillis) / 1000.0;
