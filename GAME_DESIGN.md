@@ -1360,3 +1360,5 @@ Mục bằng 0 ẩn (trừ Xu); tuần không làm gì thì không bật popup. 
 - Đã từng Nhượng quyền hoặc Kỷ Nguyên thì luôn mở hết (giai đoạn bị đưa về 1). Máy đã có save trước bản này không bị ẩn gì.
 - Mục mới mở có chấm ở góc trái tới lần bấm đầu. Tắt cả cơ chế từ xa: `progressiveUi` = 0.
 - Sau chương 2 mời bật thông báo; sau chương 4 (hoặc lần Nhượng quyền kế tiếp của người chơi cũ) xin đánh giá App Store. Mỗi thứ một lần mỗi máy.
+- Ở GĐ1 (chưa từng Nhượng quyền) nút mở giai đoạn ghi "Còn X Xu nữa là mở {tên giai đoạn}" thay cho giá.
+- **Đơn pha chế đầu tiên**: thay cho hộp chữ tự bật, bảng đáy có dòng 👉 chỉ từng bước (`_coach` trong `recipe_order_page.dart`, bước suy ra từ `gradeOrder`), món cần chạm có viền sáng và tự cuộn tới. Phục vụ xong một ly thì đánh dấu `howToSeen: orders`; bỏ dở thì lần sau chỉ tiếp. Đơn đầu không có công thức mẫu thì vẫn bật hộp chữ như cũ.

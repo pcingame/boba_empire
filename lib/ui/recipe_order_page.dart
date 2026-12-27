@@ -202,6 +202,33 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
   static const _tapNudgeKey = 'recipe_order_tap_nudged';
   late bool _nudge =
       widget.pk == null && !(ref.read(sharedPreferencesProvider).getBool(_tapNudgeKey) ?? false);
+
+  /// Đơn ĐẦU TIÊN của người chưa từng chơi trò này: chỉ từng bước ở bảng đáy thay cho hộp "Cách chơi" nhiều dòng (hộp đó
+  /// vẫn mở được bằng nút ?). Chỉ khi có công thức mẫu; phục vụ xong một ly thì ghi `howToSeen` và thôi.
+  late bool _coach = debugAutoShowHowTo &&
+      !_scored &&
+      _orders.first.guide == OrderGuide.full &&
+      !ref.read(gameControllerProvider).howToSeen.split(',').contains(MiniGameGuide.orders.name);
+  String? _coachScrolledTo;
+
+  /// Thứ đầu tiên trong ly còn chưa ổn; null = đủ, phục vụ được.
+  ItemGrade? _coachItem() {
+    final bad = gradeOrder(_orders[_index], _poured).items.where((i) => !i.ok);
+    // Sửa thứ đã rót sai trước rồi mới mời thêm món tiếp theo.
+    return bad.where((i) => i.verdict != ItemVerdict.missing).firstOrNull ?? bad.firstOrNull;
+  }
+
+  String _coachText(AppLocalizations l10n) {
+    final i = _coachItem();
+    if (i == null) return l10n.coachServe;
+    final name = '${ingredientEmoji(i.name)} ${_labels.ingredient(i.name)}';
+    return switch (i.verdict) {
+      ItemVerdict.extra => l10n.coachRemove(name),
+      ItemVerdict.missing => l10n.coachPick(name),
+      _ => l10n.coachFix(name, _amt(i.right!, i.unit)),
+    };
+  }
+
   int _leftMs = 0;
   Timer? _ticker;
 
@@ -313,6 +340,7 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
         target: full && right.isNotEmpty
             ? nearestStep(item.unit, right.first.qty) / (steps.length - 1) * _gaugeFill
             : null,
+        coachStep: _coach && right.isNotEmpty ? nearestStep(item.unit, right.first.qty) : null,
       ),
     );
     _sheetOpen = false;
@@ -365,6 +393,10 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
       return;
     }
     final game = ref.read(gameControllerProvider.notifier);
+    if (_coach) {
+      _coach = false;
+      game.markHowToSeen(MiniGameGuide.orders.name);
+    }
     final result = game.answerRecipe(order.recipe.id, grade.correct, hinted: _hinted);
     // Bảng xếp hạng: chỉ tính món pha hoàn hảo khi KHÔNG được xem công thức mẫu (bậc Mới / gợi ý quảng cáo).
     if (grade.stars == 3 && order.guide != OrderGuide.full && !_hinted) game.recordOrderPerfect(order.recipe.id);
@@ -475,7 +507,7 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
     // Lần đầu vào chế độ này thì tự mở hướng dẫn (không tự mở khi chỉ xem lại điểm thử thách đã làm).
     return HowToOnce(
       guide: guide,
-      enabled: !_alreadyDone && widget.pk == null,
+      enabled: !_alreadyDone && widget.pk == null && !_coach,
       child: Scaffold(
       appBar: AppBar(
         title: Text(_finished
@@ -719,6 +751,7 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
   }
 
   Widget _tray(BuildContext context, Order o) {
+    final coachName = _coach && !_checked ? _coachItem()?.name : null;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -726,7 +759,32 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
         for (final t in o.tray)
           Builder(builder: (context) {
             final used = _poured.any((p) => p.item.name == t.name);
-            final chip = _chip(context, t, used: used);
+            var chip = _chip(context, t, used: used);
+            final pointed = _coach ? t.name == coachName : _nudge && t == o.tray.first;
+            if (_coach && pointed) {
+              // Viền sáng để vẫn thấy khi tắt hiệu ứng; màn thấp thì cuộn tới món được chỉ.
+              chip = DecoratedBox(
+                key: const Key('order-coach-target'),
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Theme.of(context).colorScheme.tertiary, width: 3),
+                ),
+                child: chip,
+              );
+              // Kèm tên hiển thị: bản dịch nạp xong sau khung đầu làm bố cục dài ra, phải cuộn lại.
+              final spot = '${t.name}|${_labels.ingredient(t.name)}|${_labels.recipe(o.recipe)}';
+              if (_coachScrolledTo != spot) {
+                _coachScrolledTo = spot;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!context.mounted) return;
+                  Scrollable.ensureVisible(context,
+                      alignment: 1,
+                      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+                      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 300));
+                });
+              }
+            }
             if (_checked) return Opacity(opacity: 0.6, child: chip);
             return Draggable<TrayItem>(
               key: Key('order-tray-${t.name}'),
@@ -735,7 +793,7 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
               childWhenDragging: Opacity(opacity: 0.35, child: chip),
               child: GestureDetector(
                   onTap: () => _edit(t),
-                  child: _nudge && t == o.tray.first ? PulseOnMount(cycles: 8, peak: 1.15, child: chip) : chip),
+                  child: pointed ? PulseOnMount(cycles: 8, peak: 1.15, child: chip) : chip),
             );
           }),
       ],
@@ -808,7 +866,7 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
                 ),
-                if (!_scored && _index == 0 && !_checked && _poured.isEmpty)
+                if (!_scored && _index == 0 && !_checked && _poured.isEmpty && !_coach)
                   SwitchListTile(
                     key: const Key('order-rush-toggle'),
                     contentPadding: EdgeInsets.zero,
@@ -909,6 +967,15 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
                     ),
                   ),
                 if (last != null) const SizedBox(height: 4),
+                if (_coach && last == null && !_sealing)
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _CoachLine(_coachText(l10n), key: const Key('order-coach')),
+                      ),
+                    ),
+                  ),
                 if (last == null)
                   FilledButton(
                     key: const Key('order-serve'),
@@ -1166,6 +1233,38 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
 }
 
 /// Bảng đặt lượng một nguyên liệu: thanh trượt theo các mức cho sẵn. Trả về lượng, hoặc -1 để bỏ ra khỏi ly.
+/// Dòng chỉ dẫn 👉 của đơn đầu tiên.
+class _CoachLine extends StatelessWidget {
+  const _CoachLine(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.tertiaryContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(children: [
+            const ExcludeSemantics(child: Text('👉', style: TextStyle(fontSize: 18))),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(text,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.onTertiaryContainer)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 class _AmountSheet extends StatefulWidget {
   const _AmountSheet({
     required this.item,
@@ -1173,9 +1272,13 @@ class _AmountSheet extends StatefulWidget {
     required this.name,
     this.marks = const [],
     this.target,
+    this.coachStep,
   });
   final List<double> marks;
   final double? target;
+
+  /// Mức cần rót khi đang được chỉ từng bước; null = không chỉ.
+  final int? coachStep;
   final TrayItem item;
   final double? current;
   final String name;
@@ -1233,6 +1336,17 @@ class _AmountSheetState extends State<_AmountSheet> {
             Text('${ingredientEmoji(widget.item.name)}  ${l10n.recipeOrderSetAmount(widget.name)}',
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
+            if (widget.coachStep case final want?) ...[
+              _CoachLine(
+                _i == want
+                    ? l10n.coachPourOk(_amt(_steps[want], widget.item.unit))
+                    : _i < want
+                        ? l10n.coachPour(_amt(_steps[want], widget.item.unit))
+                        : l10n.coachPourOver(_amt(_steps[want], widget.item.unit)),
+                key: const Key('order-coach-pour'),
+              ),
+              const SizedBox(height: 8),
+            ],
             Row(children: [
               OrderCup(
                 layers: [CupLayer(color, frac * _gaugeFill)],

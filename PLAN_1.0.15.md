@@ -25,7 +25,7 @@ GĐ1 chỉ có một nguồn thu và cần 2.000 Xu để qua. Mô phỏng ngư�
 - [x] Giá mở GĐ3 500.000 → 100.000 Xu, nút vặn `stage3UnlockCost` (GĐ2 dài ~13 → ~6,5 phút theo mô phỏng).
 - [x] Giảm giá mở GĐ2 2.000 → 300 Xu, nút vặn Remote Config `stage2UnlockCost`.
 - [ ] Rà lại các mốc nhiệm vụ đầu game cho khớp.
-- [ ] Trong hướng dẫn đầu, chỉ rõ đích đến: "còn X Xu nữa là mở Kiosk".
+- [x] Chỉ rõ đích đến: nút mở giai đoạn ở GĐ1 ghi "Còn X Xu nữa là mở Kiosk…", câu cuối của hướng dẫn cũng nhắc.
 
 **Xong khi:** mô phỏng cho thấy tới GĐ2 trong khoảng 1–2,5 phút (trước là 4–6,5 phút). Đo lại sau 2 tuần: tỉ lệ qua GĐ2 và D1.
 
@@ -79,8 +79,8 @@ Mốc đã chốt theo số liệu: GĐ1 phải thật gọn vì đó là nơi m
 
 Có người chơi 5★ hỏi cách làm đơn.
 
-- [ ] Đơn đầu tiên: chỉ tay từng bước (chọn nguyên liệu → rót → giao), tái dùng kiểu lớp phủ ở `tutorial_overlay.dart`.
-- [ ] Nút "Cách chơi" luôn thấy được trên màn pha theo đơn.
+- [x] Đơn đầu tiên: chỉ từng bước (chọn nguyên liệu → rót → sửa nếu sai → giao) bằng dòng 👉 ở bảng đáy và viền sáng quanh món cần chạm; thay hộp chữ 8 dòng tự bật lần đầu.
+- [x] Nút "Cách chơi" (?) luôn có trên thanh tiêu đề (đã có sẵn; trận PK thì không).
 
 **Xong khi:** một người chưa chơi bao giờ tự làm xong đơn đầu mà không cần hỏi.
 

@@ -5550,8 +5550,9 @@ class AppLocalizationsTh extends AppLocalizations {
       'เหรียญพอแล้ว! ซื้ออัปเกรดแรกเพื่อให้เหรียญไหลเข้ามาทุกวินาที';
 
   @override
-  String get ftueExplain =>
-      'เยี่ยม! ตอนนี้เหรียญเพิ่มขึ้นทุกวินาที แม้ปิดแอป อัปเกรดต่อเพื่อหาเงินเร็วขึ้น ปลดล็อกด่านใหม่ และรับรางวัลภารกิจ';
+  String ftueExplain(String cost, String stage) {
+    return 'เยี่ยม! ตอนนี้เหรียญเพิ่มขึ้นทุกวินาที แม้ปิดแอป อัปเกรดต่อเพื่อหาเงินเร็วขึ้น แล้วสะสม $cost เหรียญเพื่อเปิด $stage!';
+  }
 
   @override
   String get ftueOk => 'เข้าใจแล้ว';
@@ -5978,6 +5979,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String get recipeOrderRemove => 'เอาออก';
 
   @override
+  String get recipeOrderPreparing => 'กำลังชง…';
+
+  @override
+  String get recipeOrderSending => 'กำลังส่ง…';
+
+  @override
+  String get recipeOrderConfirmed => 'ยืนยันแล้ว';
+
+  @override
+  String get recipeOrderUnconfirmed => 'ยังไม่ยืนยัน';
+
+  @override
   String get recipeOrderServe => 'เสิร์ฟ';
 
   @override
@@ -6272,4 +6285,42 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get notifyAskYes => 'เตือนฉัน';
+
+  @override
+  String coachPick(String name) {
+    return 'แตะ $name ในถาดเพื่อใส่แก้ว';
+  }
+
+  @override
+  String coachFix(String name, String amount) {
+    return 'ปริมาณ $name ยังไม่ถูกต้อง แตะเพื่อแก้เป็น $amount';
+  }
+
+  @override
+  String coachRemove(String name) {
+    return 'เมนูนี้ไม่มี $name แตะแล้วกด “เอาออก”';
+  }
+
+  @override
+  String get coachServe => 'ครบแล้ว! กด “เสิร์ฟ” เพื่อส่งแก้วให้ลูกค้า';
+
+  @override
+  String coachPour(String amount) {
+    return 'กดปุ่ม “กดค้างเพื่อเท” ค้างไว้จนถึง $amount';
+  }
+
+  @override
+  String coachPourOk(String amount) {
+    return 'ครบ $amount แล้ว! กด “ใส่แก้ว”';
+  }
+
+  @override
+  String coachPourOver(String amount) {
+    return 'มากไปนิด เลื่อนแถบกลับมาที่ $amount';
+  }
+
+  @override
+  String unlockNeed(String cost, String stage) {
+    return 'อีก $cost เหรียญจะเปิด $stage';
+  }
 }

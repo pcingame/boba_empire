@@ -5579,8 +5579,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enough Coins! Buy your first upgrade so Coins flow in every second.';
 
   @override
-  String get ftueExplain =>
-      'Nice! Your Coins now grow every second — even when the app is closed. Keep upgrading to earn faster, unlock new stages and claim quest rewards.';
+  String ftueExplain(String cost, String stage) {
+    return 'Nice! Your Coins now grow every second, even when the app is closed. Keep upgrading to earn faster, then save up $cost Coins to open $stage!';
+  }
 
   @override
   String get ftueOk => 'Got it';
@@ -6017,6 +6018,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipeOrderRemove => 'Remove';
 
   @override
+  String get recipeOrderPreparing => 'Preparing…';
+
+  @override
+  String get recipeOrderSending => 'Sending…';
+
+  @override
+  String get recipeOrderConfirmed => 'Confirmed';
+
+  @override
+  String get recipeOrderUnconfirmed => 'Unconfirmed';
+
+  @override
   String get recipeOrderServe => 'Serve';
 
   @override
@@ -6313,4 +6326,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifyAskYes => 'Remind me';
+
+  @override
+  String coachPick(String name) {
+    return 'Tap $name in the tray to add it to the cup';
+  }
+
+  @override
+  String coachFix(String name, String amount) {
+    return '$name isn\'t the right amount. Tap it and change it to $amount';
+  }
+
+  @override
+  String coachRemove(String name) {
+    return 'This drink has no $name. Tap it, then press “Remove”';
+  }
+
+  @override
+  String get coachServe => 'All set! Press “Serve” to hand over the cup';
+
+  @override
+  String coachPour(String amount) {
+    return 'Hold “Hold to pour” until you reach $amount';
+  }
+
+  @override
+  String coachPourOk(String amount) {
+    return 'That\'s $amount! Press “Add to cup”';
+  }
+
+  @override
+  String coachPourOver(String amount) {
+    return 'A bit too much. Drag the slider back to $amount';
+  }
+
+  @override
+  String unlockNeed(String cost, String stage) {
+    return '$cost more Coins to open $stage';
+  }
 }

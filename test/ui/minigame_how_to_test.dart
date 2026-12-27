@@ -147,8 +147,11 @@ void main() {
     });
 
     testWidgets('Pha theo đơn và Thử thách ngày: mỗi trò một cờ riêng', (tester) async {
-      var c = await _pump(tester, const RecipeOrderPage());
+      // Đã qua bậc Mới (không còn công thức mẫu để chỉ từng bước) mà chưa xem hướng dẫn ⇒ hộp chữ như cũ.
+      final all = {for (final r in _catalog().recipes) '${r.id}': [2, 0, 2]};
+      var c = await _pump(tester, const RecipeOrderPage(), setup: (g) => g.recipeProgress.addAll(all));
       expect(find.byKey(const Key('howto-orders')), findsOneWidget);
+      expect(find.byKey(const Key('order-coach')), findsNothing);
       expect(find.byKey(const Key('howto-daily')), findsNothing);
       expect(c.read(gameControllerProvider).howToSeen, 'orders');
       final prefs = c.read(sharedPreferencesProvider);
@@ -171,14 +174,64 @@ void main() {
       await _teardown(tester);
     });
 
-    testWidgets('đóng hướng dẫn rồi chơi bình thường: màn Pha theo đơn dùng được', (tester) async {
-      await _pump(tester, const RecipeOrderPage());
-      await tester.tap(find.byKey(const Key('howto-close')));
+    testWidgets('đơn đầu tiên: làm đúng theo lời chỉ là pha hoàn hảo; xong một ly thì thôi chỉ', (tester) async {
+      final c = await _pump(tester, const RecipeOrderPage(), size: const Size(320, 568));
+      expect(find.byKey(const Key('howto-orders')), findsNothing, reason: 'không bắt đọc hộp chữ dài');
+      expect(find.byKey(const Key('howto-button-orders')), findsOneWidget);
+      expect(find.byKey(const Key('order-rush-toggle')), findsNothing);
+      var poured = 0;
+      while (find.textContaining('Đủ rồi!').evaluate().isEmpty) {
+        expect(poured++, lessThan(12), reason: 'lời chỉ phải dẫn tới đích');
+        // hitTestable: món được chỉ phải nằm trong tầm nhìn, không cần tự cuộn.
+        await tester.tap(find.byKey(const Key('order-coach-target')).hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Giữ nút'), findsOneWidget);
+        var ticks = 0;
+        while (find.textContaining('Cho vào ly”').evaluate().isEmpty) {
+          expect(ticks++, lessThan(80));
+          await tester.tap(find.byKey(const Key('order-hold')));
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        await tester.tap(find.byKey(const Key('order-pour')));
+        await tester.pumpAndSettle();
+      }
+      expect(c.read(gameControllerProvider).howToSeen, isEmpty, reason: 'bỏ dở thì lần sau vẫn được chỉ');
+      await tester.tap(find.byKey(const Key('order-serve')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('order-prompt')), findsOneWidget);
-      expect(find.byKey(const Key('order-serve')), findsOneWidget);
+      expect(find.text('Hoàn hảo! Đúng từng lượng'), findsOneWidget);
+      expect(c.read(gameControllerProvider).howToSeen, 'orders');
+      expect(find.byKey(const Key('order-coach')), findsNothing);
+      await tester.tap(find.byKey(const Key('order-next')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('order-coach')), findsNothing);
       await _teardown(tester);
     });
+
+    testWidgets('rót quá tay: nhắc kéo về; vẫn rót sai thì chỉ sửa đúng món đó trước', (tester) async {
+      await _pump(tester, const RecipeOrderPage());
+      await tester.tap(find.byKey(const Key('order-coach-target')));
+      await tester.pumpAndSettle();
+      final slider = tester.widget<Slider>(find.byKey(const Key('order-slider')));
+      slider.onChanged!(slider.max);
+      await tester.pump();
+      expect(find.textContaining('Hơi nhiều rồi'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('order-pour')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('chưa đúng lượng'), findsOneWidget);
+      await _teardown(tester);
+    });
+
+    for (final loc in ['vi', 'en', 'es', 'id', 'ko', 'pt', 'th']) {
+      testWidgets('[$loc] lời chỉ không tràn ở 320x568, chữ 1.5×', (tester) async {
+        await _pump(tester, const RecipeOrderPage(), locale: loc, size: const Size(320, 568), scale: 1.5);
+        expect(find.byKey(const Key('order-coach')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('order-coach-target')).hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('order-coach-pour')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _teardown(tester);
+      });
+    }
   });
 
   test('autoshow tắt mặc định trong test (cấu hình chung) — không che thao tác ở các test khác', () {

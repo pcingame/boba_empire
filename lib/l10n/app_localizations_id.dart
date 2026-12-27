@@ -5574,8 +5574,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Koin cukup! Beli upgrade pertamamu agar Koin mengalir tiap detik.';
 
   @override
-  String get ftueExplain =>
-      'Bagus! Koinmu kini bertambah tiap detik — bahkan saat aplikasi ditutup. Terus upgrade untuk lebih cepat, buka tahap baru, dan klaim hadiah misi.';
+  String ftueExplain(String cost, String stage) {
+    return 'Bagus! Koinmu kini bertambah tiap detik, bahkan saat aplikasi ditutup. Terus upgrade agar lebih cepat, lalu kumpulkan $cost Koin untuk membuka $stage!';
+  }
 
   @override
   String get ftueOk => 'Mengerti';
@@ -6007,6 +6008,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get recipeOrderRemove => 'Keluarkan';
 
   @override
+  String get recipeOrderPreparing => 'Meracik…';
+
+  @override
+  String get recipeOrderSending => 'Mengirim…';
+
+  @override
+  String get recipeOrderConfirmed => 'Dikonfirmasi';
+
+  @override
+  String get recipeOrderUnconfirmed => 'Belum dikonfirmasi';
+
+  @override
   String get recipeOrderServe => 'Sajikan';
 
   @override
@@ -6303,4 +6316,43 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notifyAskYes => 'Ingatkan aku';
+
+  @override
+  String coachPick(String name) {
+    return 'Ketuk $name di nampan untuk memasukkannya ke gelas';
+  }
+
+  @override
+  String coachFix(String name, String amount) {
+    return 'Takaran $name belum pas. Ketuk dan ubah menjadi $amount';
+  }
+
+  @override
+  String coachRemove(String name) {
+    return 'Minuman ini tidak memakai $name. Ketuk, lalu tekan “Keluarkan”';
+  }
+
+  @override
+  String get coachServe =>
+      'Sudah lengkap! Tekan “Sajikan” untuk memberikannya ke pelanggan';
+
+  @override
+  String coachPour(String amount) {
+    return 'Tahan tombol “Tahan untuk menuang” sampai $amount';
+  }
+
+  @override
+  String coachPourOk(String amount) {
+    return 'Pas $amount! Tekan “Masukkan ke gelas”';
+  }
+
+  @override
+  String coachPourOver(String amount) {
+    return 'Kebanyakan sedikit. Geser kembali ke $amount';
+  }
+
+  @override
+  String unlockNeed(String cost, String stage) {
+    return '$cost Koin lagi untuk membuka $stage';
+  }
 }

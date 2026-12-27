@@ -1964,6 +1964,26 @@ class _RivalChip extends StatelessWidget {
   }
 }
 
+/// Chữ trên nút mở giai đoạn. Người mới ở GĐ1 thấy còn thiếu bao nhiêu và sẽ mở được gì; còn lại là giá như cũ. Tách
+/// riêng để chỉ dòng chữ này dựng lại khi số Xu đổi.
+class _UnlockLabel extends ConsumerWidget {
+  const _UnlockLabel(this.next);
+  final StageConfig next;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final need = ref.watch(gameControllerProvider.select((s) =>
+        s.stage == 1 && s.prestigeStars == 0 && s.ascensionCount == 0 && s.money < next.unlockCost
+            ? formatNumber((next.unlockCost - s.money).ceilToDouble())
+            : null));
+    return Text(
+      need == null ? l10n.unlockStageButton(formatNumber(next.unlockCost)) : l10n.unlockNeed(need, stageName(l10n, next.stage)),
+      maxLines: 1,
+    );
+  }
+}
+
 /// Tiêu đề giai đoạn hiện tại + nút mở khóa giai đoạn kế (nếu còn).
 class _StageHeader extends ConsumerWidget {
   const _StageHeader();
@@ -2050,7 +2070,7 @@ class _StageHeader extends ConsumerWidget {
               // FittedBox thay ellipsis: giá mở khoá là thông tin quan trọng, không được cắt.
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(l10n.unlockStageButton(formatNumber(next.unlockCost)), maxLines: 1),
+                child: _UnlockLabel(next),
               ),
             ),
             const SizedBox(height: 4),

@@ -8,8 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/balance.dart';
 import '../core/economy.dart';
+import '../core/format.dart';
 import '../core/tutorial.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/l10n_ext.dart';
 import '../state/game_providers.dart';
 import 'widgets/motion.dart';
 
@@ -104,7 +106,7 @@ class _TutorialOverlayState extends ConsumerState<TutorialOverlay>
     final text = switch (step) {
       TutorialStep.tap => l10n.ftueTap,
       TutorialStep.buy => l10n.ftueBuy,
-      _ => l10n.ftueExplain,
+      _ => l10n.ftueExplain(formatNumber(Balance.stageConfig(2).unlockCost), stageName(l10n, 2)),
     };
     final done = step == TutorialStep.explain;
     final ctrl = ref.read(gameControllerProvider.notifier);

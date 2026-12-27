@@ -5486,8 +5486,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ftueBuy => '코인이 충분해요! 첫 업그레이드를 구매하면 코인이 매초 들어와요.';
 
   @override
-  String get ftueExplain =>
-      '좋아요! 이제 앱을 꺼도 코인이 매초 늘어나요. 계속 업그레이드해서 더 빨리 벌고, 새 단계를 열고, 퀘스트 보상을 받으세요.';
+  String ftueExplain(String cost, String stage) {
+    return '좋아요! 이제 앱을 꺼도 코인이 매초 늘어나요. 계속 업그레이드해서 더 빨리 벌고, $cost 코인을 모아 $stage(을)를 여세요!';
+  }
 
   @override
   String get ftueOk => '알겠어요';
@@ -5912,6 +5913,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recipeOrderRemove => '빼기';
 
   @override
+  String get recipeOrderPreparing => '제조 중…';
+
+  @override
+  String get recipeOrderSending => '전송 중…';
+
+  @override
+  String get recipeOrderConfirmed => '확인 완료';
+
+  @override
+  String get recipeOrderUnconfirmed => '미확인';
+
+  @override
   String get recipeOrderServe => '서빙';
 
   @override
@@ -6200,4 +6213,42 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notifyAskYes => '알림 받기';
+
+  @override
+  String coachPick(String name) {
+    return '쟁반에서 $name 재료를 눌러 컵에 넣으세요';
+  }
+
+  @override
+  String coachFix(String name, String amount) {
+    return '$name의 양이 맞지 않아요. 눌러서 $amount(으)로 바꾸세요';
+  }
+
+  @override
+  String coachRemove(String name) {
+    return '이 음료에는 $name 재료가 들어가지 않아요. 누른 뒤 ‘빼기’를 누르세요';
+  }
+
+  @override
+  String get coachServe => '다 됐어요! ‘서빙’을 눌러 손님에게 건네세요';
+
+  @override
+  String coachPour(String amount) {
+    return '$amount까지 ‘누르고 있으면 따라요’ 버튼을 누르고 있으세요';
+  }
+
+  @override
+  String coachPourOk(String amount) {
+    return '$amount 완료! ‘컵에 넣기’를 누르세요';
+  }
+
+  @override
+  String coachPourOver(String amount) {
+    return '조금 많아요. 슬라이더를 $amount까지 되돌리세요';
+  }
+
+  @override
+  String unlockNeed(String cost, String stage) {
+    return '$stage 오픈까지 $cost 코인';
+  }
 }

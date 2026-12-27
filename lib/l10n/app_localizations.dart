@@ -9388,8 +9388,8 @@ abstract class AppLocalizations {
   /// No description provided for @ftueExplain.
   ///
   /// In vi, this message translates to:
-  /// **'Tuyệt! Giờ Xu tự tăng mỗi giây — kể cả khi bạn đóng app. Mua thêm nâng cấp để kiếm nhanh hơn, mở khoá giai đoạn mới và nhận quà nhiệm vụ.'**
-  String get ftueExplain;
+  /// **'Tuyệt! Giờ Xu tự tăng mỗi giây, kể cả khi bạn đóng app. Mua thêm nâng cấp để kiếm nhanh hơn, rồi gom đủ {cost} Xu để mở {stage}!'**
+  String ftueExplain(String cost, String stage);
 
   /// No description provided for @ftueOk.
   ///
@@ -10081,6 +10081,30 @@ abstract class AppLocalizations {
   /// **'Bỏ ra'**
   String get recipeOrderRemove;
 
+  /// No description provided for @recipeOrderPreparing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang pha…'**
+  String get recipeOrderPreparing;
+
+  /// No description provided for @recipeOrderSending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gửi…'**
+  String get recipeOrderSending;
+
+  /// No description provided for @recipeOrderConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận'**
+  String get recipeOrderConfirmed;
+
+  /// No description provided for @recipeOrderUnconfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác nhận'**
+  String get recipeOrderUnconfirmed;
+
   /// No description provided for @recipeOrderServe.
   ///
   /// In vi, this message translates to:
@@ -10530,6 +10554,54 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhắc tôi'**
   String get notifyAskYes;
+
+  /// No description provided for @coachPick.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm {name} trong khay để cho vào ly'**
+  String coachPick(String name);
+
+  /// No description provided for @coachFix.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} chưa đúng lượng. Chạm vào để sửa thành {amount}'**
+  String coachFix(String name, String amount);
+
+  /// No description provided for @coachRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Món này không có {name}. Chạm vào rồi bấm “Bỏ ra”'**
+  String coachRemove(String name);
+
+  /// No description provided for @coachServe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ rồi! Bấm “Phục vụ” để giao ly cho khách'**
+  String get coachServe;
+
+  /// No description provided for @coachPour.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nút “Giữ để rót” tới khi đủ {amount}'**
+  String coachPour(String amount);
+
+  /// No description provided for @coachPourOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ {amount} rồi! Bấm “Cho vào ly”'**
+  String coachPourOk(String amount);
+
+  /// No description provided for @coachPourOver.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hơi nhiều rồi. Kéo thanh trượt về {amount}'**
+  String coachPourOver(String amount);
+
+  /// No description provided for @unlockNeed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {cost} Xu nữa là mở {stage}'**
+  String unlockNeed(String cost, String stage);
 }
 
 class _AppLocalizationsDelegate

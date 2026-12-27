@@ -5592,8 +5592,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Moedas suficientes! Compre seu primeiro upgrade para ganhar moedas a cada segundo.';
 
   @override
-  String get ftueExplain =>
-      'Ótimo! Suas moedas agora crescem a cada segundo, mesmo com o app fechado. Continue melhorando para ganhar mais rápido, liberar etapas e resgatar recompensas.';
+  String ftueExplain(String cost, String stage) {
+    return 'Ótimo! Suas Moedas agora crescem a cada segundo, mesmo com o app fechado. Continue melhorando para ganhar mais rápido e junte $cost Moedas para abrir $stage!';
+  }
 
   @override
   String get ftueOk => 'Entendi';
@@ -6029,6 +6030,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recipeOrderRemove => 'Remover';
 
   @override
+  String get recipeOrderPreparing => 'Preparando…';
+
+  @override
+  String get recipeOrderSending => 'Enviando…';
+
+  @override
+  String get recipeOrderConfirmed => 'Confirmado';
+
+  @override
+  String get recipeOrderUnconfirmed => 'Sem confirmação';
+
+  @override
   String get recipeOrderServe => 'Servir';
 
   @override
@@ -6325,4 +6338,42 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notifyAskYes => 'Avise-me';
+
+  @override
+  String coachPick(String name) {
+    return 'Toque em $name na bandeja para pôr no copo';
+  }
+
+  @override
+  String coachFix(String name, String amount) {
+    return 'A quantidade de $name não está certa. Toque e mude para $amount';
+  }
+
+  @override
+  String coachRemove(String name) {
+    return 'Esta bebida não leva $name. Toque e depois em “Remover”';
+  }
+
+  @override
+  String get coachServe => 'Pronto! Toque em “Servir” para entregar o copo';
+
+  @override
+  String coachPour(String amount) {
+    return 'Segure o botão “Segure para servir” até chegar a $amount';
+  }
+
+  @override
+  String coachPourOk(String amount) {
+    return 'Já tem $amount! Toque em “Pôr no copo”';
+  }
+
+  @override
+  String coachPourOver(String amount) {
+    return 'Passou um pouco. Arraste a barra de volta para $amount';
+  }
+
+  @override
+  String unlockNeed(String cost, String stage) {
+    return 'Faltam $cost Moedas para abrir $stage';
+  }
 }

@@ -5564,8 +5564,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đủ Xu rồi! Mua nâng cấp đầu tiên để Xu tự chảy mỗi giây.';
 
   @override
-  String get ftueExplain =>
-      'Tuyệt! Giờ Xu tự tăng mỗi giây — kể cả khi bạn đóng app. Mua thêm nâng cấp để kiếm nhanh hơn, mở khoá giai đoạn mới và nhận quà nhiệm vụ.';
+  String ftueExplain(String cost, String stage) {
+    return 'Tuyệt! Giờ Xu tự tăng mỗi giây, kể cả khi bạn đóng app. Mua thêm nâng cấp để kiếm nhanh hơn, rồi gom đủ $cost Xu để mở $stage!';
+  }
 
   @override
   String get ftueOk => 'Đã hiểu';
@@ -5996,6 +5997,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recipeOrderRemove => 'Bỏ ra';
 
   @override
+  String get recipeOrderPreparing => 'Đang pha…';
+
+  @override
+  String get recipeOrderSending => 'Đang gửi…';
+
+  @override
+  String get recipeOrderConfirmed => 'Đã xác nhận';
+
+  @override
+  String get recipeOrderUnconfirmed => 'Chưa xác nhận';
+
+  @override
   String get recipeOrderServe => 'Phục vụ';
 
   @override
@@ -6290,4 +6303,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notifyAskYes => 'Nhắc tôi';
+
+  @override
+  String coachPick(String name) {
+    return 'Chạm $name trong khay để cho vào ly';
+  }
+
+  @override
+  String coachFix(String name, String amount) {
+    return '$name chưa đúng lượng. Chạm vào để sửa thành $amount';
+  }
+
+  @override
+  String coachRemove(String name) {
+    return 'Món này không có $name. Chạm vào rồi bấm “Bỏ ra”';
+  }
+
+  @override
+  String get coachServe => 'Đủ rồi! Bấm “Phục vụ” để giao ly cho khách';
+
+  @override
+  String coachPour(String amount) {
+    return 'Giữ nút “Giữ để rót” tới khi đủ $amount';
+  }
+
+  @override
+  String coachPourOk(String amount) {
+    return 'Đủ $amount rồi! Bấm “Cho vào ly”';
+  }
+
+  @override
+  String coachPourOver(String amount) {
+    return 'Hơi nhiều rồi. Kéo thanh trượt về $amount';
+  }
+
+  @override
+  String unlockNeed(String cost, String stage) {
+    return 'Còn $cost Xu nữa là mở $stage';
+  }
 }
