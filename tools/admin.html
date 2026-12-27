@@ -58,7 +58,7 @@
   /* Công cụ CHẠY TRÊN MÁY: mở file này trực tiếp bằng trình duyệt, KHÔNG đặt vào docs/ (web công khai).
      Khóa service_role chỉ nằm trong bộ nhớ trang (hoặc sessionStorage nếu tick "nhớ trong phiên"). */
   var BASE = 'https://orphyhtnaaqfglytffkn.supabase.co';
-  var KEY = '', spec = null, tab = 'players', logs = [];
+  var KEY = '', spec = null, tab = 'metrics', logs = [];
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- tiện ích DOM (luôn textContent — tên người chơi không bao giờ thành HTML) ---------- */
@@ -154,7 +154,7 @@
   function schemas() { return spec ? (spec.definitions || (spec.components && spec.components.schemas) || {}) : {}; }
 
   /* ---------- tab ---------- */
-  var TABS = [['players', '👤 Người chơi'], ['guilds', '🛡️ Hội'], ['boards', '🏆 Bảng xếp hạng'], ['tables', '🗄️ Bảng dữ liệu'], ['log', '📜 Nhật ký']];
+  var TABS = [['metrics', '📊 Số liệu'], ['players', '👤 Người chơi'], ['guilds', '🛡️ Hội'], ['boards', '🏆 Bảng xếp hạng'], ['tables', '🗄️ Bảng dữ liệu'], ['log', '📜 Nhật ký']];
   function renderTabs() {
     var nav = clear($('tabs')); nav.hidden = false;
     TABS.forEach(function (t) {
@@ -164,7 +164,7 @@
   function show(t) {
     tab = t; renderTabs();
     var app = clear($('app'));
-    ({ players: viewPlayers, guilds: viewGuilds, boards: viewBoards, tables: viewTables, log: viewLog })[t](app);
+    ({ metrics: viewMetrics, players: viewPlayers, guilds: viewGuilds, boards: viewBoards, tables: viewTables, log: viewLog })[t](app);
   }
 
   /* ---------- bảng chung ---------- */
@@ -179,6 +179,44 @@
     return el('div', { class: 'scroll' }, el('table', {}, thead, tbody));
   }
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  /* ================= SỐ LIỆU (supabase/admin_metrics_schema.sql) ================= */
+  function pct(a, b) { return b ? Math.round(a * 100 / b) + '%' : '—'; }
+  function viewMetrics(app) {
+    var days = el('select', {}, [7, 30, 90].map(function (n) { return el('option', { value: String(n), text: n + ' ngày', selected: n === 30 }); }));
+    var out = el('div');
+    function load() {
+      clear(out).appendChild(el('p', { class: 'muted', text: 'Đang tính…' }));
+      api('POST', '/rest/v1/rpc/admin_metrics', { p_days: Number(days.value) }).then(function (m) {
+        clear(out);
+        out.appendChild(el('p', {}, 'Máy hoạt động: ', el('b', { text: String(m.active_devices) }),
+          ' · trung vị phiên: ', el('b', { text: m.median_session_seconds == null ? '—' : Math.round(m.median_session_seconds / 60) + ' phút' }),
+          ' (' + m.sessions + ' phiên) · ngày VN ' + m.today));
+        out.appendChild(el('h2', { text: 'Giữ chân theo tuần cài' }));
+        out.appendChild(el('p', { class: 'muted', text: 'D1 = quay lại đúng ngày hôm sau. D7 = còn mở game trong ngày 7–13. Chỉ tính máy đã đủ ngày.' }));
+        out.appendChild(dataTable(['tuần', 'máy mới', 'D1', 'D7'], m.retention.map(function (r) {
+          return { 'tuần': r.week, 'máy mới': r.new_devices, D1: pct(r.d1, r.d1_eligible) + ' (' + r.d1 + '/' + r.d1_eligible + ')', D7: pct(r.d7, r.d7_eligible) + ' (' + r.d7 + '/' + r.d7_eligible + ')' };
+        })));
+        var total = m.funnel.reduce(function (s, f) { return s + f.devices; }, 0), left = total;
+        out.appendChild(el('h2', { text: 'Phễu giai đoạn (máy mới trong kỳ)' }));
+        out.appendChild(el('p', { class: 'muted', text: '"Dừng ở đây" = giai đoạn cao nhất của máy đó. "Đã bỏ" = vắng >7 ngày. Hàng nào nhiều người bỏ là chỗ cần xem lại.' }));
+        out.appendChild(dataTable(['GĐ', 'tới được', 'dừng ở đây', 'đã bỏ'], m.funnel.map(function (f) {
+          var row = { 'GĐ': f.stage || '?', 'tới được': left + ' (' + pct(left, total) + ')', 'dừng ở đây': f.devices, 'đã bỏ': f.churned + ' (' + pct(f.churned, f.devices) + ')' };
+          left -= f.devices; return row;
+        })));
+        out.appendChild(el('h2', { text: 'Độ phủ tính năng' }));
+        out.appendChild(el('p', { class: 'muted', text: '% máy hoạt động từng phát sinh sự kiện. Tính năng không có sự kiện riêng (Đấu Trường, Trân Châu Rơi chơi đơn…) không hiện ở đây.' }));
+        out.appendChild(dataTable(['sự kiện', 'máy', '% máy', 'lượt'], m.features.map(function (x) {
+          return { 'sự kiện': x.event, 'máy': x.devices, '% máy': pct(x.devices, m.active_devices), 'lượt': x.events };
+        })));
+      }).catch(function (e) {
+        clear(out).appendChild(el('p', { class: 'bad', text: 'Lỗi: ' + e.message + ' — đã chạy supabase/admin_metrics_schema.sql trong SQL Editor chưa?' }));
+      });
+    }
+    days.addEventListener('change', load);
+    app.appendChild(el('div', { class: 'card' }, el('h2', { text: 'Số liệu người chơi' }), el('div', { class: 'row' }, days, el('button', { text: 'Tải lại', onclick: load })), out));
+    load();
+  }
 
   /* ================= NGƯỜI CHƠI ================= */
   function viewPlayers(app) {
