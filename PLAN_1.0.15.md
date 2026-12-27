@@ -4,20 +4,37 @@
 **Không làm:** hệ thống mới, tiền tệ mới, nội dung mới.
 
 **Mốc:** nộp App Store chậm nhất **18/1/2027**, live trước khi sự kiện Tết trong game mở (30/1). Tết 6/2.
-Trễ mốc thì cắt mục 3 trước, giữ mục 1 và 2.
+Trễ mốc thì cắt mục 3, rồi mục 2. Giữ mục 0b, 0c và 1.
 
 ---
 
-## 0. Lấy số liệu (chủ dự án làm, trước mục 1)
+## 0. Số liệu ✅ (90 ngày, xem 2026-12-28)
 
-- [ ] Chạy `supabase/admin_metrics_schema.sql` trong Supabase SQL Editor.
-- [ ] Mở `tools/admin.html` → tab "📊 Số liệu" → chọn 90 ngày → gửi bảng giữ chân, phễu, độ phủ.
+- Phần lớn người mới dừng ở GĐ1, chưa từng mở được GĐ2. Đây là chỗ rơi lớn nhất, lớn hơn mọi giai đoạn sau cộng lại.
+- Tỉ lệ quay lại hôm sau gần như đứng yên qua các bản 1.0.6 → 1.0.14: thêm tính năng không kéo được số này lên.
+- Hội, đột kích, phó bản, đấu giá, trao đổi: rất ít người chạm tới. Không đầu tư thêm.
+- Nhóm lớn thứ hai còn đáng chú ý là người đã chơi hết GĐ18 rồi nghỉ (để bản sau).
+- Trung vị thời lượng phiên KHÔNG dùng được: xem mục 0c.
 
-Đọc số thế nào:
-- Nhiều người bỏ ở GĐ1–2 → mục 1 là việc chính, giữ nguyên plan.
-- Bỏ dồn ở một giai đoạn sau (GĐ4 trở đi) → vấn đề là nhịp tiến độ: chỉnh số trước, mục 1 làm sau.
-- Số máy mới gần bằng 0 → game không có người vào; sửa trong app không đủ, phải làm mục "Kéo người" bên dưới trước.
-- Dưới khoảng 30 máy mới → số quá ít, chỉ dùng làm gợi ý.
+## 0b. Phiên đầu nhanh hơn — VIỆC CHÍNH của bản này
+
+GĐ1 chỉ có một nguồn thu và cần 2.000 Xu để qua. Mô phỏng người chơi tối ưu, chạm đều tay: khoảng 4–6 phút; người thật lâu hơn.
+
+- [x] Soi nhóm bỏ ở GĐ1: đa số chỉ mở app một lần; khoảng một nửa thoát trước 1 phút, phần lớn còn lại thoát trước 3 phút.
+- [ ] Rút ngắn đoạn trước lần chạm đầu (cutscene chương 1, hướng dẫn) cho nhóm thoát trước 1 phút.
+- [x] Giảm giá mở GĐ2 2.000 → 300 Xu, nút vặn Remote Config `stage2UnlockCost`.
+- [ ] Rà lại các mốc nhiệm vụ đầu game cho khớp.
+- [ ] Trong hướng dẫn đầu, chỉ rõ đích đến: "còn X Xu nữa là mở Kiosk".
+
+**Xong khi:** mô phỏng cho thấy tới GĐ2 trong khoảng 1–2,5 phút (trước là 4–6,5 phút). Đo lại sau 2 tuần: tỉ lệ qua GĐ2 và D1.
+
+## 0c. Sửa đo đạc
+
+- [x] `endSession()` chạy ở cả `hidden` lẫn `paused`, và `hidden` còn bắn lần nữa khi quay lại app → một phiên ghi thành 2–3 dòng, có dòng gần 0 giây, có dòng là thời gian ở nền.
+- [x] `purchase_delivered` ghi cả lúc khôi phục giao dịch mỗi lần mở app → chỉ ghi khi mua mới.
+- [x] Cùng gốc, ảnh hưởng người chơi: `hidden` lúc quay lại app lưu ván trước khi tính offline → có thể mất tiền offline và quà trở lại (khi app chưa bị tắt hẳn).
+
+Số `session_end` / `purchase_delivered` trước 1.0.15 không so được với sau.
 
 ## 1. Mở tính năng dần
 
@@ -34,7 +51,7 @@ Không cần thêm trường save. Cần test riêng: người chơi cũ đã nh
 | GĐ3 | Chip Sưu tập, Quán của tôi, nút Nhượng quyền | |
 | GĐ4 | Thi đấu, Cộng đồng | Phần lớn cần liên kết email |
 
-⚠️ Mốc trên là **đề xuất tạm**, chốt lại sau mục 0.
+Mốc đã chốt theo số liệu: GĐ1 phải thật gọn vì đó là nơi mất nhiều người nhất.
 
 - [ ] Hàm thuần `featureUnlocked(...)` trong `lib/core/`, dùng chung cho thanh dưới, chip, menu Trò chơi.
 - [ ] Mục chưa mở: ẩn hẳn, không để ổ khoá xám. Mục mới mở: chấm "mới" cho tới lần bấm đầu.

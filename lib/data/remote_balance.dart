@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 
 import '../core/balance.dart';
+import '../core/models.dart' show StageConfig;
 
 /// Một nút vặn: đọc giá trị hiện tại, ghi giá trị mới, và khoảng hợp lệ.
 typedef _Knob = ({
@@ -30,6 +31,14 @@ class RemoteBalance {
   const RemoteBalance._();
 
   static final Map<String, _Knob> _knobs = {
+    // Giá mở GĐ2 — quyết định phiên đầu dài bao lâu (300 ≈ 1–2,5 phút).
+    'stage2UnlockCost': (
+      read: () => Balance.stages[1].unlockCost,
+      write: (v) => Balance.stages[1] =
+          StageConfig(stage: 2, name: Balance.stages[1].name, unlockCost: v),
+      min: 50,
+      max: 100000,
+    ),
     // Kinh tế lõi — xem GAME_DESIGN §5 trước khi vặn.
     'bonusPerStar': (
       read: () => Balance.bonusPerStar,

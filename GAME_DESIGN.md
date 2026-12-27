@@ -93,7 +93,7 @@ income/s = Σ(nguồn) × (1 + mốc_vàng·0.03)      ← "Mốc vàng" (mục 
 | Giai đoạn | Mở khóa (Xu) | Nguồn thu (base cost, thu nhập/cấp/giây) |
 |---|---:|---|
 | 1 — Xe đẩy vỉa hè | 0 | Trà đen (15, 0.5) |
-| 2 — Kiosk cửa hàng nhỏ | 2 000 | Trân châu (100, 4) · Thạch (330, 14) · Pudding (1 100, 45) |
+| 2 — Kiosk cửa hàng nhỏ | 300 | Trân châu (100, 4) · Thạch (330, 14) · Pudding (1 100, 45) |
 | 3 — Chuỗi cafe sang trọng | 500 000 | Trà sữa kem nướng (4 000, 160) · Matcha xô (12 000, 500) |
 | 4 — Xưởng trà sữa nướng | 50 000 000 | Sữa tươi đường đen (40 000, 1 600) · Trà sữa nướng (130 000, 5 000) |
 | 5 — Nhà máy phô mai tươi | 5 000 000 000 | Kem phô mai (430 000, 16 000) · Trà trái cây (1 400 000, 50 000) |
@@ -294,7 +294,7 @@ IAP_VERIFY_ENDPOINT`); rỗng → client-only (`NoopReceiptVerifier`).
    nhượng quyền, mèo, VIP, offline, 💎). Đóng.
 2. Chạm ly liên tục → đủ 15 Xu → mua **Trà đen** L1 (0.5 Xu/s tự động).
 3. Nhiệm vụ #1 (chạm 25) + #2 (mua 3) hoàn thành nhanh → +10 💎.
-4. Dồn Trà đen tới ~L21–22 (≈ vài phút) + chạm thêm → **2 000 Xu** →
+4. Dồn Trà đen tới ~L5 (≈ 1–2 phút) + chạm thêm → **300 Xu** →
    mở **Giai đoạn 2** (Kiosk). Cảnh đổi sang kiosk xanh, shop hiện thêm
    Trân châu / Thạch / Pudding.
 5. Panel shop từ 1 dòng giãn lên 4 dòng (animate ~150ms). Mua Trân châu → thu

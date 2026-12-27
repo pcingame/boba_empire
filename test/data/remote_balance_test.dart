@@ -45,6 +45,13 @@ void main() {
     expect(Balance.bonusPerStar, greaterThan(0));
   });
 
+  test('stage2UnlockCost đổi đúng giá mở GĐ2, tên và giai đoạn giữ nguyên', () {
+    RemoteBalance.applyValues({'stage2UnlockCost': 450});
+    final next = Balance.nextStageConfig(1)!;
+    expect(next.unlockCost, 450);
+    expect((next.stage, next.name), (2, 'Kiosk cửa hàng nhỏ'));
+  });
+
   test('trả lại giá trị gốc được (khoá luôn đường về của setUp/tearDown)', () {
     RemoteBalance.applyValues({'prestigeK': 0.04});
     expect(Balance.prestigeK, 0.04);

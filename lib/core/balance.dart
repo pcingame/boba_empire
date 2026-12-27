@@ -586,32 +586,35 @@ class Balance {
   /// Giai đoạn 7-12 (2026-09-12, mở rộng thế giới): tiếp nối sau "Đế chế toàn
   /// cầu" bằng hồi truyện IPO/tập đoàn đa ngành — xem story.dart chương 9-18.
   /// unlockCost tiếp tục đúng nhịp ×100 đã có từ giai đoạn 3 trở đi.
-  static const List<StageConfig> stages = [
-    StageConfig(stage: 1, name: 'Xe đẩy vỉa hè', unlockCost: 0),
-    StageConfig(stage: 2, name: 'Kiosk cửa hàng nhỏ', unlockCost: 2000),
-    StageConfig(stage: 3, name: 'Chuỗi cafe sang trọng', unlockCost: 500000),
-    StageConfig(stage: 4, name: 'Xưởng trà sữa nướng', unlockCost: 50000000),
-    StageConfig(stage: 5, name: 'Nhà máy phô mai tươi', unlockCost: 5000000000),
-    StageConfig(stage: 6, name: 'Đế chế toàn cầu', unlockCost: 500000000000),
-    StageConfig(
+  ///
+  /// GĐ2 = 300 (trước 2.000): số liệu 2026-12 cho thấy 63% người mới không qua nổi GĐ1, phần lớn nghỉ trước 3 phút.
+  /// Không const vì giá GĐ2 chỉnh được từ xa (`stage2UnlockCost` trong remote_balance.dart).
+  static final List<StageConfig> stages = [
+    const StageConfig(stage: 1, name: 'Xe đẩy vỉa hè', unlockCost: 0),
+    const StageConfig(stage: 2, name: 'Kiosk cửa hàng nhỏ', unlockCost: 300),
+    const StageConfig(stage: 3, name: 'Chuỗi cafe sang trọng', unlockCost: 500000),
+    const StageConfig(stage: 4, name: 'Xưởng trà sữa nướng', unlockCost: 50000000),
+    const StageConfig(stage: 5, name: 'Nhà máy phô mai tươi', unlockCost: 5000000000),
+    const StageConfig(stage: 6, name: 'Đế chế toàn cầu', unlockCost: 500000000000),
+    const StageConfig(
         stage: 7, name: 'Niêm yết sàn chứng khoán', unlockCost: 5e13),
-    StageConfig(stage: 8, name: 'Tập đoàn đa ngành', unlockCost: 5e15),
-    StageConfig(stage: 9, name: 'Quỹ đầu tư toàn cầu', unlockCost: 5e17),
-    StageConfig(
+    const StageConfig(stage: 8, name: 'Tập đoàn đa ngành', unlockCost: 5e15),
+    const StageConfig(stage: 9, name: 'Quỹ đầu tư toàn cầu', unlockCost: 5e17),
+    const StageConfig(
         stage: 10, name: 'Chuỗi cung ứng nông trại', unlockCost: 5e19),
-    StageConfig(stage: 11, name: 'Đế chế công nghệ AI', unlockCost: 5e21),
-    StageConfig(stage: 12, name: 'Huyền thoại trà sữa', unlockCost: 5e23),
-    StageConfig(
+    const StageConfig(stage: 11, name: 'Đế chế công nghệ AI', unlockCost: 5e21),
+    const StageConfig(stage: 12, name: 'Huyền thoại trà sữa', unlockCost: 5e23),
+    const StageConfig(
         stage: 13, name: 'Học viện Trà Sữa', unlockCost: 5e25),
-    StageConfig(
+    const StageConfig(
         stage: 14, name: 'Thành phố Trà Sữa', unlockCost: 5e27),
-    StageConfig(
+    const StageConfig(
         stage: 15, name: 'Quốc gia Trà Sữa', unlockCost: 5e29),
-    StageConfig(
+    const StageConfig(
         stage: 16, name: 'Liên minh thế giới', unlockCost: 5e31),
-    StageConfig(
+    const StageConfig(
         stage: 17, name: 'Hành tinh Trà Sữa', unlockCost: 5e33),
-    StageConfig(
+    const StageConfig(
         stage: 18, name: 'Chân lý Trà Sữa', unlockCost: 5e35),
   ];
 

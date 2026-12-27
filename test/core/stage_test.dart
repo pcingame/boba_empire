@@ -17,7 +17,7 @@ void main() {
     });
 
     test('unlockNextStage: đủ tiền thì trừ và lên giai đoạn', () {
-      final s = GameState.newGame(nowMillis: 0)..money = 2000;
+      final s = GameState.newGame(nowMillis: 0)..money = Balance.stageConfig(2).unlockCost;
       expect(unlockNextStage(s), isTrue);
       expect(s.stage, 2);
       expect(s.money, 0);
@@ -27,10 +27,10 @@ void main() {
     });
 
     test('unlockNextStage: thiếu tiền thì không đổi', () {
-      final s = GameState.newGame(nowMillis: 0)..money = 1999;
+      final s = GameState.newGame(nowMillis: 0)..money = Balance.stageConfig(2).unlockCost - 1;
       expect(unlockNextStage(s), isFalse);
       expect(s.stage, 1);
-      expect(s.money, 1999);
+      expect(s.money, Balance.stageConfig(2).unlockCost - 1);
     });
 
     test('unlockNextStage: ở giai đoạn cuối trả false', () {
@@ -46,6 +46,20 @@ void main() {
     test('có đúng 18 giai đoạn, giai đoạn 1 miễn phí', () {
       expect(Balance.stages.length, 18);
       expect(Balance.stageConfig(1).unlockCost, 0);
+    });
+
+    test('GĐ1 ngắn: chạm 2 lần/giây, mua khi có lợi → đủ tiền mở GĐ2 trong 2 phút', () {
+      final s = GameState.newGame(nowMillis: 0);
+      final goal = Balance.stageConfig(2).unlockCost;
+      var seconds = 0;
+      while (s.money < goal && seconds < 1000) {
+        tick(s, 1.0);
+        tap(s);
+        tap(s);
+        if ((s.levels['tra_den'] ?? 0) < 5) buyUpgrade(s, 'tra_den');
+        seconds++;
+      }
+      expect(seconds, lessThanOrEqualTo(120));
     });
 
     test('nextStageConfig trỏ đúng và null ở cuối', () {
