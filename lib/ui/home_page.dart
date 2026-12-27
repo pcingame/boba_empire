@@ -38,6 +38,7 @@ import '../market/market_highlight.dart';
 import '../notify/recipe_reminder.dart';
 import '../core/comeback.dart';
 import '../notify/reminders.dart';
+import '../notify/review_prompt.dart';
 import '../state/game_providers.dart';
 import '../state/game_snapshot.dart';
 import '../state/recipe_providers.dart';
@@ -56,6 +57,7 @@ import 'daily_hub_dialog.dart';
 import 'daily_dialog.dart';
 import 'event_dialog.dart';
 import 'gem_shop.dart';
+import 'notify_ask_dialog.dart';
 import 'offline_dialog.dart';
 import 'recap_dialog.dart';
 import 'prestige_dialog.dart';
@@ -353,8 +355,10 @@ class _HomePageState extends ConsumerState<HomePage>
         // Xin quyền thông báo ở lần quay lại đầu tiên: lúc này app đang hiện
         // (dialog hệ thống mới bật được) và người chơi đã chơi ít nhất 1 phiên,
         // nên lời xin có ngữ cảnh — khác hẳn xin ngay lúc mở app lần đầu.
-        if (_wasPaused && !_askedNotifyPermission) {
-          _askedNotifyPermission = true;
+        // Bỏ qua nếu đã hỏi ở giai đoạn 2 (xem [_maybeAskNotify]).
+        final prefs = ref.read(sharedPreferencesProvider);
+        if (_wasPaused && prefs.getBool(notifyAskedKey) != true) {
+          unawaited(prefs.setBool(notifyAskedKey, true));
           Reminders.requestPermission();
         }
       case AppLifecycleState.inactive:
@@ -365,7 +369,6 @@ class _HomePageState extends ConsumerState<HomePage>
 
   bool _inBackground = false;
   bool _wasPaused = false;
-  bool _askedNotifyPermission = false;
 
   /// Hẹn 4 mốc nhắc quay lại (kho offline đầy / sang ngày mới / vắng 3 ngày /
   /// vắng 7 ngày). No-op nếu người chơi chưa cho quyền thông báo.
@@ -467,8 +470,25 @@ class _HomePageState extends ConsumerState<HomePage>
       _showStoryBeat(snap.pendingStoryChapterId!);
     } else if (snap.pendingRivalEvent != null) {
       _showRivalEvent(snap.pendingRivalEvent!);
+    } else if (chapterId == 2) {
+      unawaited(_maybeAskNotify()); // vừa mở giai đoạn 2, đọc xong chương 2
+    } else if (chapterId == 4) {
+      _maybeAskReview(); // vừa Nhượng quyền lần đầu, đọc xong chương 4
     }
   }
+
+  Future<void> _maybeAskNotify() async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (prefs.getBool(notifyAskedKey) == true) return;
+    unawaited(prefs.setBool(notifyAskedKey, true));
+    final yes = await showNotifyAskDialog(context);
+    if (!mounted) return;
+    ref.read(analyticsProvider)('notify_ask', {'yes': yes});
+    if (yes) unawaited(Reminders.requestPermission());
+  }
+
+  void _maybeAskReview() => unawaited(
+      maybeRequestReview(ref.read(sharedPreferencesProvider), ref.read(reviewRequesterProvider)));
 
   bool _rivalDialogOpen = false;
 
@@ -536,6 +556,17 @@ class _HomePageState extends ConsumerState<HomePage>
       gameControllerProvider.select(_storyDue),
       (previous, next) {
         if (debugAutoShowStory && next != null) _showStoryBeat(next);
+      },
+    );
+
+    // Người chơi cũ đã qua chương 4: xin đánh giá ở lần Nhượng quyền kế tiếp (lần đầu thì đợi đọc xong chương, xem
+    // [_showStoryBeat]).
+    ref.listen(
+      gameControllerProvider.select((s) => s.prestigeStars),
+      (previous, next) {
+        if (previous != null && next > previous && ref.read(gameControllerProvider).storyChapter >= 4) {
+          _maybeAskReview();
+        }
       },
     );
 

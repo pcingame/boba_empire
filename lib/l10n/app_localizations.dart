@@ -10512,6 +10512,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tab “Hôm nay” ở bảng xếp hạng xếp theo điểm hôm nay. Mỗi tuần, top 10 theo TỔNG điểm cả tuần nhận 💎 (cần liên kết email).'**
   String get howToDaily5;
+
+  /// No description provided for @notifyAskTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo bạn khi kho Xu đầy?'**
+  String get notifyAskTitle;
+
+  /// No description provided for @notifyAskBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quán vẫn bán khi bạn đi vắng, nhưng kho Xu có giới hạn. Bật thông báo để về nhận kịp lúc. Mỗi ngày chỉ vài lời nhắc.'**
+  String get notifyAskBody;
+
+  /// No description provided for @notifyAskYes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc tôi'**
+  String get notifyAskYes;
 }
 
 class _AppLocalizationsDelegate

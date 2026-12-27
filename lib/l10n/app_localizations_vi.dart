@@ -6280,4 +6280,14 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get howToDaily5 =>
       'Tab “Hôm nay” ở bảng xếp hạng xếp theo điểm hôm nay. Mỗi tuần, top 10 theo TỔNG điểm cả tuần nhận 💎 (cần liên kết email).';
+
+  @override
+  String get notifyAskTitle => 'Báo bạn khi kho Xu đầy?';
+
+  @override
+  String get notifyAskBody =>
+      'Quán vẫn bán khi bạn đi vắng, nhưng kho Xu có giới hạn. Bật thông báo để về nhận kịp lúc. Mỗi ngày chỉ vài lời nhắc.';
+
+  @override
+  String get notifyAskYes => 'Nhắc tôi';
 }

@@ -6315,4 +6315,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get howToDaily5 =>
       'A aba “Hoje” do ranking ordena as pontuações de hoje. Toda semana o top 10 pela pontuação TOTAL da semana recebe 💎 (requer vincular o e-mail).';
+
+  @override
+  String get notifyAskTitle => 'Avisar quando o caixa estiver cheio?';
+
+  @override
+  String get notifyAskBody =>
+      'Sua loja continua vendendo quando você sai, mas só guarda uma certa quantidade de Moedas. Ative as notificações para recolher a tempo. São só alguns lembretes por dia.';
+
+  @override
+  String get notifyAskYes => 'Avise-me';
 }

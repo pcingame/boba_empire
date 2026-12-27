@@ -2711,5 +2711,8 @@
   "@howToDaily3": {"placeholders": {"max": {"type": "int"}}},
   "howToDaily4": "Only ONE attempt per day: finish for {gems} 💎 and coins based on your score; a submitted score can't be changed.",
   "@howToDaily4": {"placeholders": {"gems": {"type": "int"}}},
-  "howToDaily5": "The “Today” tab of the leaderboard ranks today's scores. Every week the top 10 by TOTAL score for the week get 💎 (email link required)."
+  "howToDaily5": "The “Today” tab of the leaderboard ranks today's scores. Every week the top 10 by TOTAL score for the week get 💎 (email link required).",
+  "notifyAskTitle": "Tell you when the till is full?",
+  "notifyAskBody": "Your shop keeps selling while you're away, but it can only hold so many Coins. Turn on notifications to collect in time. Just a few reminders a day.",
+  "notifyAskYes": "Remind me"
 }

@@ -6303,4 +6303,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get howToDaily5 =>
       'The “Today” tab of the leaderboard ranks today\'s scores. Every week the top 10 by TOTAL score for the week get 💎 (email link required).';
+
+  @override
+  String get notifyAskTitle => 'Tell you when the till is full?';
+
+  @override
+  String get notifyAskBody =>
+      'Your shop keeps selling while you\'re away, but it can only hold so many Coins. Turn on notifications to collect in time. Just a few reminders a day.';
+
+  @override
+  String get notifyAskYes => 'Remind me';
 }

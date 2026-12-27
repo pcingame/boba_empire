@@ -59,6 +59,7 @@ dependencies:
   image_picker: ^1.2.4
   font_awesome_flutter: ^11.0.0
   unity_ads_plugin: 0.5.0
+  in_app_review: ^2.0.12
 dependency_overrides:
   path_provider_android: 2.2.23
 

@@ -6190,4 +6190,14 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get howToDaily5 =>
       '순위의 “오늘” 탭은 오늘 점수 순이에요. 매주 한 주 총점 TOP 10이 💎를 받아요(이메일 연결 필요).';
+
+  @override
+  String get notifyAskTitle => '금고가 가득 차면 알려 드릴까요?';
+
+  @override
+  String get notifyAskBody =>
+      '자리를 비워도 가게는 계속 장사하지만 보관할 수 있는 코인에는 한도가 있어요. 알림을 켜고 제때 받아 가세요. 하루에 몇 번만 알려 드려요.';
+
+  @override
+  String get notifyAskYes => '알림 받기';
 }

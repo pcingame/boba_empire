@@ -2711,5 +2711,8 @@
   "@howToDaily3": {"placeholders": {"max": {"type": "int"}}},
   "howToDaily4": "Hanya SATU kali per hari: selesai dapat {gems} 💎 dan koin sesuai skor; skor yang sudah dikirim tidak bisa diubah.",
   "@howToDaily4": {"placeholders": {"gems": {"type": "int"}}},
-  "howToDaily5": "Tab “Hari ini” di papan peringkat mengurutkan skor hari ini. Setiap minggu, top 10 berdasarkan skor TOTAL seminggu mendapat 💎 (perlu tautan email)."
+  "howToDaily5": "Tab “Hari ini” di papan peringkat mengurutkan skor hari ini. Setiap minggu, top 10 berdasarkan skor TOTAL seminggu mendapat 💎 (perlu tautan email).",
+  "notifyAskTitle": "Beri tahu saat kas penuh?",
+  "notifyAskBody": "Kedaimu tetap berjualan saat kamu pergi, tetapi Koin yang tersimpan ada batasnya. Aktifkan notifikasi agar sempat mengambilnya. Hanya beberapa pengingat sehari.",
+  "notifyAskYes": "Ingatkan aku"
 }

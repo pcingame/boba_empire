@@ -2349,5 +2349,8 @@
   "@howToDaily3": {"placeholders": {"max": {"type": "int"}}},
   "howToDaily4": "하루에 딱 한 번만 도전할 수 있어요. 끝나면 {gems} 💎와 점수에 따른 코인을 받고, 제출한 점수는 바꿀 수 없어요.",
   "@howToDaily4": {"placeholders": {"gems": {"type": "int"}}},
-  "howToDaily5": "순위의 “오늘” 탭은 오늘 점수 순이에요. 매주 한 주 총점 TOP 10이 💎를 받아요(이메일 연결 필요)."
+  "howToDaily5": "순위의 “오늘” 탭은 오늘 점수 순이에요. 매주 한 주 총점 TOP 10이 💎를 받아요(이메일 연결 필요).",
+  "notifyAskTitle": "금고가 가득 차면 알려 드릴까요?",
+  "notifyAskBody": "자리를 비워도 가게는 계속 장사하지만 보관할 수 있는 코인에는 한도가 있어요. 알림을 켜고 제때 받아 가세요. 하루에 몇 번만 알려 드려요.",
+  "notifyAskYes": "알림 받기"
 }

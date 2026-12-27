@@ -6293,4 +6293,14 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get howToDaily5 =>
       'Tab “Hari ini” di papan peringkat mengurutkan skor hari ini. Setiap minggu, top 10 berdasarkan skor TOTAL seminggu mendapat 💎 (perlu tautan email).';
+
+  @override
+  String get notifyAskTitle => 'Beri tahu saat kas penuh?';
+
+  @override
+  String get notifyAskBody =>
+      'Kedaimu tetap berjualan saat kamu pergi, tetapi Koin yang tersimpan ada batasnya. Aktifkan notifikasi agar sempat mengambilnya. Hanya beberapa pengingat sehari.';
+
+  @override
+  String get notifyAskYes => 'Ingatkan aku';
 }

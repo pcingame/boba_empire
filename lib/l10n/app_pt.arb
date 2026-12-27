@@ -2711,5 +2711,8 @@
   "@howToDaily3": {"placeholders": {"max": {"type": "int"}}},
   "howToDaily4": "Apenas UMA tentativa por dia: ao terminar você ganha {gems} 💎 e moedas conforme a pontuação; a pontuação enviada não pode ser alterada.",
   "@howToDaily4": {"placeholders": {"gems": {"type": "int"}}},
-  "howToDaily5": "A aba “Hoje” do ranking ordena as pontuações de hoje. Toda semana o top 10 pela pontuação TOTAL da semana recebe 💎 (requer vincular o e-mail)."
+  "howToDaily5": "A aba “Hoje” do ranking ordena as pontuações de hoje. Toda semana o top 10 pela pontuação TOTAL da semana recebe 💎 (requer vincular o e-mail).",
+  "notifyAskTitle": "Avisar quando o caixa estiver cheio?",
+  "notifyAskBody": "Sua loja continua vendendo quando você sai, mas só guarda uma certa quantidade de Moedas. Ative as notificações para recolher a tempo. São só alguns lembretes por dia.",
+  "notifyAskYes": "Avise-me"
 }

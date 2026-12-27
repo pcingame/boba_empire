@@ -2711,5 +2711,8 @@
   "@howToDaily3": {"placeholders": {"max": {"type": "int"}}},
   "howToDaily4": "Solo UN intento al día: al terminar ganas {gems} 💎 y monedas según tu puntuación; la puntuación enviada no se puede cambiar.",
   "@howToDaily4": {"placeholders": {"gems": {"type": "int"}}},
-  "howToDaily5": "La pestaña «Hoy» de la clasificación ordena las puntuaciones de hoy. Cada semana el top 10 por puntuación TOTAL de la semana recibe 💎 (requiere enlazar el correo)."
+  "howToDaily5": "La pestaña «Hoy» de la clasificación ordena las puntuaciones de hoy. Cada semana el top 10 por puntuación TOTAL de la semana recibe 💎 (requiere enlazar el correo).",
+  "notifyAskTitle": "¿Te avisamos cuando la caja esté llena?",
+  "notifyAskBody": "Tu tienda sigue vendiendo cuando no estás, pero solo guarda cierta cantidad de Monedas. Activa las notificaciones para recogerlas a tiempo. Solo unos pocos avisos al día.",
+  "notifyAskYes": "Avísame"
 }

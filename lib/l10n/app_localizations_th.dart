@@ -6262,4 +6262,14 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get howToDaily5 =>
       'แท็บ “วันนี้” ในอันดับเรียงตามคะแนนวันนี้ ทุกสัปดาห์ท็อป 10 ตามคะแนนรวมทั้งสัปดาห์รับ 💎 (ต้องเชื่อมอีเมล)';
+
+  @override
+  String get notifyAskTitle => 'ให้แจ้งเตือนเมื่อคลังเหรียญเต็มไหม?';
+
+  @override
+  String get notifyAskBody =>
+      'ร้านยังขายต่อแม้คุณไม่อยู่ แต่เก็บเหรียญได้จำกัด เปิดการแจ้งเตือนเพื่อกลับมาเก็บให้ทัน เตือนเพียงไม่กี่ครั้งต่อวัน';
+
+  @override
+  String get notifyAskYes => 'เตือนฉัน';
 }
