@@ -26,8 +26,9 @@ class Quest {
 const List<Quest> quests = [
   Quest(QuestMetric.tap, 25, 5),
   Quest(QuestMetric.buy, 3, 5),
-  Quest(QuestMetric.earn, 1000, 8),
-  Quest(QuestMetric.levels, 15, 8),
+  // Hai mốc này phải tới TRƯỚC lúc đủ tiền mở GĐ2 (300 Xu), nếu không nhiệm vụ kéo người mới ra xa đích.
+  Quest(QuestMetric.earn, 150, 8),
+  Quest(QuestMetric.levels, 8, 8),
   Quest(QuestMetric.stage, 2, 15),
   Quest(QuestMetric.buy, 25, 10),
   Quest(QuestMetric.earn, 100000, 15),

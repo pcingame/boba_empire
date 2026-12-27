@@ -212,8 +212,8 @@ Làm lần lượt, thanh nhiệm vụ ở đầu panel shop. Xong chuỗi 10 b�
 |---|---|---:|---|---|---:|
 | 1 | chạm 25 lần | 5 | 6 | mua 25 nâng cấp | 10 |
 | 2 | mua 3 nâng cấp | 5 | 7 | kiếm 100 000 Xu | 15 |
-| 3 | kiếm 1 000 Xu | 8 | 8 | 60 cấp nâng cấp | 20 |
-| 4 | 15 cấp nâng cấp | 8 | 9 | prestige 1 lần | 25 |
+| 3 | kiếm 150 Xu | 8 | 8 | 60 cấp nâng cấp | 20 |
+| 4 | 8 cấp nâng cấp | 8 | 9 | prestige 1 lần | 25 |
 | 5 | đạt giai đoạn 2 | 15 | 10 | kiếm 10 000 000 Xu | 40 |
 
 ### Thành tựu (11 mốc, xét lại mỗi tick, `lib/core/achievements.dart`)

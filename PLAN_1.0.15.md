@@ -24,7 +24,7 @@ GĐ1 chỉ có một nguồn thu và cần 2.000 Xu để qua. Mô phỏng ngư�
 - [x] Cutscene Chương 1 đợi tới khi người mới đã mua nâng cấp đầu tiên và xong/bỏ qua hướng dẫn; vào game là chạm cốc được ngay.
 - [x] Giá mở GĐ3 500.000 → 100.000 Xu, nút vặn `stage3UnlockCost` (GĐ2 dài ~13 → ~6,5 phút theo mô phỏng).
 - [x] Giảm giá mở GĐ2 2.000 → 300 Xu, nút vặn Remote Config `stage2UnlockCost`.
-- [ ] Rà lại các mốc nhiệm vụ đầu game cho khớp.
+- [x] Mốc nhiệm vụ đứng trước "mở GĐ2": kiếm 1.000 → 150 Xu, 15 → 8 cấp (mô phỏng: làm theo nhiệm vụ không còn làm chậm việc mở GĐ2).
 - [x] Chỉ rõ đích đến: nút mở giai đoạn ở GĐ1 ghi "Còn X Xu nữa là mở Kiosk…", câu cuối của hướng dẫn cũng nhắc.
 
 **Xong khi:** mô phỏng cho thấy tới GĐ2 trong khoảng 1–2,5 phút (trước là 4–6,5 phút). Đo lại sau 2 tuần: tỉ lệ qua GĐ2 và D1.

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:boba_empire/core/balance.dart';
+import 'package:boba_empire/core/economy.dart';
 import 'package:boba_empire/core/models.dart';
 import 'package:boba_empire/core/quests.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,14 @@ void main() {
       final s = GameState.newGame(nowMillis: 0);
       expect(currentQuest(s).metric, QuestMetric.tap);
       expect(currentQuestDone(s), isFalse);
+    });
+
+    test('làm theo nhiệm vụ không làm chậm việc mở GĐ2: các mốc đứng trước xong khi chưa kiếm đủ 300 Xu', () {
+      final before = quests.takeWhile((q) => q.metric != QuestMetric.stage);
+      final earn = before.where((q) => q.metric == QuestMetric.earn).single.threshold;
+      final levels = before.where((q) => q.metric == QuestMetric.levels).single.threshold.toInt();
+      expect(earn, lessThan(300));
+      expect(bulkCost(Balance.generators.first, 0, levels), lessThan(300));
     });
 
     test('đủ điều kiện → claim cộng gems & sang nhiệm vụ kế', () {
