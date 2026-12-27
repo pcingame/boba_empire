@@ -2467,7 +2467,7 @@ class GameController extends Notifier<GameSnapshot> {
   /// Nhập mã quà tặng (VD mã bù đắp sự cố) — xem `core/redeem.dart`. Lưu ngay
   /// nếu thành công (gems là premium).
   ({RedeemStatus status, double gems}) redeemCode(String code) {
-    final result = applyRedeemCode(_game, code, _clock());
+    final result = applyRedeemCode(_game, code);
     if (result.status == RedeemStatus.success) {
       unawaited(saveNow());
       state = _snapshot();
