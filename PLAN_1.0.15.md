@@ -21,7 +21,8 @@ Trễ mốc thì cắt mục 3, rồi mục 2. Giữ mục 0b, 0c và 1.
 GĐ1 chỉ có một nguồn thu và cần 2.000 Xu để qua. Mô phỏng người chơi tối ưu, chạm đều tay: khoảng 4–6 phút; người thật lâu hơn.
 
 - [x] Soi nhóm bỏ ở GĐ1: đa số chỉ mở app một lần; khoảng một nửa thoát trước 1 phút, phần lớn còn lại thoát trước 3 phút.
-- [ ] Rút ngắn đoạn trước lần chạm đầu (cutscene chương 1, hướng dẫn) cho nhóm thoát trước 1 phút.
+- [x] Cutscene Chương 1 đợi tới khi người mới đã mua nâng cấp đầu tiên và xong/bỏ qua hướng dẫn; vào game là chạm cốc được ngay.
+- [x] Giá mở GĐ3 500.000 → 100.000 Xu, nút vặn `stage3UnlockCost` (GĐ2 dài ~13 → ~6,5 phút theo mô phỏng).
 - [x] Giảm giá mở GĐ2 2.000 → 300 Xu, nút vặn Remote Config `stage2UnlockCost`.
 - [ ] Rà lại các mốc nhiệm vụ đầu game cho khớp.
 - [ ] Trong hướng dẫn đầu, chỉ rõ đích đến: "còn X Xu nữa là mở Kiosk".

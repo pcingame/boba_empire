@@ -94,7 +94,7 @@ income/s = Σ(nguồn) × (1 + mốc_vàng·0.03)      ← "Mốc vàng" (mục 
 |---|---:|---|
 | 1 — Xe đẩy vỉa hè | 0 | Trà đen (15, 0.5) |
 | 2 — Kiosk cửa hàng nhỏ | 300 | Trân châu (100, 4) · Thạch (330, 14) · Pudding (1 100, 45) |
-| 3 — Chuỗi cafe sang trọng | 500 000 | Trà sữa kem nướng (4 000, 160) · Matcha xô (12 000, 500) |
+| 3 — Chuỗi cafe sang trọng | 100 000 | Trà sữa kem nướng (4 000, 160) · Matcha xô (12 000, 500) |
 | 4 — Xưởng trà sữa nướng | 50 000 000 | Sữa tươi đường đen (40 000, 1 600) · Trà sữa nướng (130 000, 5 000) |
 | 5 — Nhà máy phô mai tươi | 5 000 000 000 | Kem phô mai (430 000, 16 000) · Trà trái cây (1 400 000, 50 000) |
 | 6 — Đế chế toàn cầu | 500 000 000 000 | Boba vàng (4 600 000, 160 000) · Trà sữa ngân hà (15 000 000, 520 000) |
@@ -944,11 +944,11 @@ Góp ý người chơi: "thêm tính năng trao đổi vật phẩm", "Chợ to�
 
 Kế hoạch đầy đủ ở `PLAN_ANIMATION.md`. Tóm tắt phần ảnh hưởng chơi:
 - **Mức hiệu ứng** (Tắt/Thấp/Vừa/Cao; Cài đặt → "Hiệu ứng động"): tự chọn theo RAM/đời máy lúc mở app, tự hạ khi >15% khung chậm, người chơi chỉnh tay được. Chỉ là hình ảnh — không đổi cân bằng.
-- **Khách đi ngang** (giai đoạn 1–12): 3 kiểu, thưa dần theo mức hiệu ứng (Cao 6–14s, Vừa 12–26s, Thấp 45–70s giữa hai lượt).
+- **Khách ghé quán** ở giai đoạn 1–12. Lượt đầu sau 2–5 giây. Khách ở 6,5–9 giây, sau đó chờ 12–26 giây tới lượt tiếp theo ở mọi mức đồ họa. Lịch tạm dừng khi ứng dụng ra nền hoặc có hộp thoại che quán.
 - **Boa** (có tác động kinh tế nhỏ): ~70% khách mang bong bóng 💲 trên đầu khi hết thời gian hồi; bấm → nhận
   `walkerTipSeconds`=8 giây sản xuất (sàn `walkerTipFloorTaps`=5 lần chạm), CHỈ Xu, không 💎. Thời gian hồi
   `walkerTipCooldownMs`=90s (chỉ trong bộ nhớ) ⇒ tối đa ~9% thu nhập thêm (khách VIP ~18%).
-  Người chơi để mức hiệu ứng Tắt thì không có khách nên không nhận boa — chấp nhận (boa chỉ là thưởng nhỏ cho người nhìn màn chính).
+  Mức Vừa và Cao hiển thị khách đi bộ. Mức Thấp, Tắt và chế độ giảm chuyển động hiển thị bong bóng tĩnh ở góc trên trái khi có boa hoặc đơn gọi món. Đổi mức giữa lượt giữ nguyên cơ hội và thời gian còn lại.
   ⚠️ Số liệu ước lượng, chưa playtest; cân nhắc hạ nếu tổng với VIP quá hào phóng.
 
 ## 34. Công thức pha chế — trò luyện nhớ (2026-10-14, lộ trình A, chưa playtest)

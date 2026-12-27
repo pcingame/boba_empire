@@ -39,6 +39,13 @@ class RemoteBalance {
       min: 50,
       max: 100000,
     ),
+    'stage3UnlockCost': (
+      read: () => Balance.stages[2].unlockCost,
+      write: (v) => Balance.stages[2] =
+          StageConfig(stage: 3, name: Balance.stages[2].name, unlockCost: v),
+      min: 1000,
+      max: 1e7,
+    ),
     // Kinh tế lõi — xem GAME_DESIGN §5 trước khi vặn.
     'bonusPerStar': (
       read: () => Balance.bonusPerStar,
