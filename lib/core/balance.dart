@@ -60,6 +60,10 @@ class Balance {
   /// Đây chính là nguồn gốc khiến Xu cả đời (và do đó Sao, vì Sao = f(Xu
   /// cả đời)) tăng phi mã theo phản hồi chơi thật.
   static int milestoneStep = 50;
+
+  /// 1 = người mới thấy các mục mở dần (state/feature_gate.dart); 0 = tắt từ xa, hiện đủ như trước.
+  static double progressiveUi = 1;
+
   static double milestoneFactor = 2.0;
 
   /// Trần an toàn kỹ thuật cho `nextLevelCost`/`bulkCost`/

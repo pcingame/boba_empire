@@ -46,6 +46,12 @@ class RemoteBalance {
       min: 1000,
       max: 1e7,
     ),
+    'progressiveUi': (
+      read: () => Balance.progressiveUi,
+      write: (v) => Balance.progressiveUi = v,
+      min: 0,
+      max: 1,
+    ),
     // Kinh tế lõi — xem GAME_DESIGN §5 trước khi vặn.
     'bonusPerStar': (
       read: () => Balance.bonusPerStar,

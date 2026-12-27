@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:boba_empire/state/feature_gate.dart';
 import 'package:boba_empire/ui/home_page.dart';
 import 'package:boba_empire/ui/minigame_how_to_dialogs.dart';
 import 'package:boba_empire/ui/widgets/mascot.dart';
@@ -22,6 +23,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   debugAutoShowStory = false;
   // Không tự mở hướng dẫn trò nhỏ trong test (dialog modal che thao tác); test hướng dẫn bật lại cục bộ.
   debugAutoShowHowTo = false;
+  // Ván mới trong test thấy đủ mọi nút; feature_gate_test bật lại cục bộ.
+  debugProgressiveUi = false;
   // Chạy MỌI test ở locale tiếng Việt để các assertion chuỗi VI hiện có giữ
   // nguyên. Đặt lại trong setUp vì binding reset test-values sau mỗi test.
   // Quét rò rỉ bộ nhớ (leak_tracker): chỉ khi chạy với --dart-define=LEAK_TEST=true

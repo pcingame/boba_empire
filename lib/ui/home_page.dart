@@ -39,6 +39,7 @@ import '../notify/recipe_reminder.dart';
 import '../core/comeback.dart';
 import '../notify/reminders.dart';
 import '../notify/review_prompt.dart';
+import '../state/feature_gate.dart';
 import '../state/game_providers.dart';
 import '../state/game_snapshot.dart';
 import '../state/recipe_providers.dart';
@@ -662,6 +663,7 @@ class _BottomBar extends ConsumerWidget {
     );
     // Hội đã sang chip Cộng đồng; Thi đấu chỉ còn báo thưởng top tuần.
     final lbAlert = ref.watch(lbRewardAlertProvider);
+    bool shows(GatedFeature f) => ref.watch(featureVisibleProvider(f));
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -679,7 +681,8 @@ class _BottomBar extends ConsumerWidget {
           height: 62,
           child: Row(
             children: [
-              _navItem(theme,
+              if (shows(GatedFeature.prestige)) _navItem(theme,
+                  feature: GatedFeature.prestige,
                   buttonKey: const Key('prestige-button'),
                   icon: Icons.star_rounded,
                   label: l10n.navPrestige,
@@ -691,13 +694,15 @@ class _BottomBar extends ConsumerWidget {
                   icon: Icons.storefront,
                   label: l10n.navShop,
                   onTap: () => showGemShop(context)),
-              _navItem(theme,
+              if (shows(GatedFeature.compete)) _navItem(theme,
+                  feature: GatedFeature.compete,
                   buttonKey: const Key('compete-button'),
                   icon: Icons.sports_kabaddi,
                   label: l10n.navCompete,
                   badge: lbAlert,
                   onTap: () => showCompeteHub(context)),
-              _navItem(theme,
+              if (shows(GatedFeature.games)) _navItem(theme,
+                  feature: GatedFeature.games,
                   buttonKey: const Key('match3-button'),
                   icon: Icons.sports_esports_rounded,
                   label: l10n.navMatch3,
@@ -716,12 +721,12 @@ class _BottomBar extends ConsumerWidget {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
+    GatedFeature? feature,
     bool badge = false,
     double? badgeValue,
     bool highlight = false,
   }) {
-    return Expanded(
-      child: InkWell(
+    final item = InkWell(
         key: buttonKey,
         onTap: onTap,
         child: Column(
@@ -783,6 +788,46 @@ class _BottomBar extends ConsumerWidget {
             ),
           ],
         ),
+      );
+    return Expanded(
+      child: feature == null ? item : _NewDot(feature, offset: const Offset(14, 8), child: item),
+    );
+  }
+}
+
+/// Chấm "mới" ở góc trái một mục vừa mở khoá, tắt ở lần bấm đầu. Góc phải để dành cho số/chấm báo việc của chính mục đó.
+class _NewDot extends ConsumerWidget {
+  const _NewDot(this.feature, {required this.child, this.offset = const Offset(-2, -2)});
+
+  final GatedFeature feature;
+  final Widget child;
+  final Offset offset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(progressiveUiProvider)) return child;
+    final isNew = !ref.watch(featuresSeenProvider).contains(feature.name);
+    return Listener(
+      onPointerUp: (_) => ref.read(featuresSeenProvider.notifier).mark(feature),
+      child: Stack(
+        clipBehavior: Clip.none,
+        fit: StackFit.passthrough,
+        children: [
+          child,
+          if (isNew)
+            Positioned(
+              left: offset.dx,
+              top: offset.dy,
+              child: IgnorePointer(
+                child: Container(
+                  key: Key('new-${feature.name}'),
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(color: Theme.of(context).colorScheme.tertiary, shape: BoxShape.circle),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -807,8 +852,12 @@ class _TopBanner extends ConsumerWidget {
     final eventActive =
         ref.watch(gameControllerProvider.select((s) => s.eventActive));
     final eventId = ref.watch(gameControllerProvider.select((s) => s.eventId));
-    if (_activeFestivalFor(ref, eventId) != null) return const _FestivalBanner();
-    return eventActive ? const _EventBanner() : const _MarketBanner();
+    // Dịp lễ mở cùng lúc với Nhiệm vụ & Quà: người vừa vào game chưa biết chơi thì chưa mời sự kiện.
+    if (_activeFestivalFor(ref, eventId) != null && ref.watch(featureVisibleProvider(GatedFeature.daily))) {
+      return const _FestivalBanner();
+    }
+    if (eventActive) return const _EventBanner();
+    return ref.watch(featureVisibleProvider(GatedFeature.collection)) ? const _MarketBanner() : const SizedBox.shrink();
   }
 }
 
@@ -942,11 +991,14 @@ class _MoneyHeader extends ConsumerWidget {
           // cắt/co nhỏ. Chữ trong mỗi nút co vừa (FittedBox), không "…".
           Row(
             children: [
-              const Expanded(child: _DailyQuestsChip()),
-              const SizedBox(width: 8),
-              const Expanded(child: _CollectionChip()),
-              const SizedBox(width: 8),
-              const Expanded(child: _CommunityChip()),
+              for (final (i, (f, chip)) in const [
+                (GatedFeature.daily, _DailyQuestsChip()),
+                (GatedFeature.collection, _CollectionChip()),
+                (GatedFeature.community, _CommunityChip()),
+              ].where((e) => ref.watch(featureVisibleProvider(e.$1))).indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(child: _NewDot(f, child: chip)),
+              ],
             ],
           ),
           // Icon xu là widget riêng (không nhét vào chuỗi số) để text tiền vẫn

@@ -9,6 +9,7 @@ import '../core/daily.dart';
 import '../core/recipe_mastery.dart';
 import '../core/recipes.dart';
 import '../l10n/app_localizations.dart';
+import '../state/feature_gate.dart';
 import '../state/game_providers.dart';
 import '../state/recipe_providers.dart';
 import 'branches_page.dart';
@@ -68,7 +69,7 @@ class _GamesHubDialog extends ConsumerWidget {
                 showBranches(context);
               },
             ),
-            ListTile(
+            if (ref.watch(featureVisibleProvider(GatedFeature.myShop))) ListTile(
               key: const Key('games-shop'),
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.storefront_rounded),
