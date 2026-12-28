@@ -9,10 +9,16 @@
   <channel>
     <title>Boba Empire Android</title>
     <item>
-      <title>1.0.14</title>
-      <description>Bản Android đầu tiên: quảng cáo Unity, nạp Kim Cương bằng chuyển khoản QR.</description>
-      <pubDate>Sat, 07 Nov 2026 12:00:00 +0700</pubDate>
-      <enclosure url="https://bobaempiregame.com/android.html" sparkle:version="1.0.14" sparkle:os="android" />
+      <title>1.0.15</title>
+      <description>Mới: DỄ CHƠI HƠN, SỬA LỖI XU NGOẠI TUYẾN!
+
+• Sửa lỗi mở lại game có lúc không nhận được Xu ngoại tuyến
+• Pha theo đơn: chỉ dẫn từng bước cho ly đầu tiên
+• Đầu game nhanh hơn: giai đoạn 2 và 3 mở rẻ hơn, nhiệm vụ đầu dễ hơn
+• Boss ngày: sửa số lượt xem quảng cáo còn lại hiện sai
+• Chạm ly và Trân Châu Rơi: hiệu ứng gọn hơn, xem trọn nước cuối</description>
+      <pubDate>Mon, 28 Dec 2026 18:24:23 GMT</pubDate>
+      <enclosure url="https://bobaempiregame.com/android.html" sparkle:version="1.0.15" sparkle:os="android" />
     </item>
   </channel>
 </rss>
