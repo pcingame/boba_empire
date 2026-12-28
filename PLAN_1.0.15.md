@@ -92,8 +92,8 @@ Có người chơi 5★ hỏi cách làm đơn.
 
 ## 5. Phát hành
 
-- [ ] `pubspec.yaml` → `1.0.15+30`; `whatsNewVersion` + chuỗi `whatsNew*` đủ 7 ngôn ngữ.
-- [ ] Release notes + `assets/store/whatsnew_1.0.15/` (không emoji, ASC từ chối).
+- [x] `pubspec.yaml` → `1.0.15+30`; `whatsNewVersion` + chuỗi `whatsNew*` đủ 7 ngôn ngữ.
+- [x] Release notes + `APP_REVIEW_NOTES_1.0.15.md` + `assets/store/whatsnew_1.0.15/` (không emoji, ASC từ chối).
 - [ ] Chạy full test + chơi tay trên máy thật: save mới, save cũ, save đã nhượng quyền.
 - [ ] iOS: nộp chậm nhất 18/1.
 - [ ] Android: tag có chú thích `android-v1.0.15` (nội dung tag = ghi chú bản mới). Workflow đã chạy thử thành công 8/11.

@@ -3924,19 +3924,19 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get whatsNewMonthly => '🗓️ 월간 도전: 큰 목표 3개 + 500💎와 에픽 액세서리가 든 월간 상자';
+  String get whatsNewOffline => '💰 게임을 다시 열 때 오프라인 코인을 못 받던 문제를 수정했어요';
 
   @override
-  String get whatsNewTrophy => '🏛️ 명예의 전당: 내 프로필의 마일스톤 배지 11개';
+  String get whatsNewFirstCup => '🧋 주문대로 만들기: 첫 잔을 단계별로 안내해 드려요';
 
   @override
-  String get whatsNewComeback => '🎁 3일 이상 쉬었다 돌아온 분께 환영 선물';
+  String get whatsNewFaster => '🚀 더 빠른 시작: 2·3단계 해금 비용과 초반 퀘스트 목표를 낮췄어요';
 
   @override
-  String get whatsNewRecap => '🧾 새로운 주가 시작될 때 주간 요약';
+  String get whatsNewBossAds => '👹 일일 보스: 남은 광고 횟수가 잘못 표시되던 문제를 수정했어요';
 
   @override
-  String get whatsNewBranchGems => '🌏 지점: 💎로 개설, 레벨당 수입 +25%, 투자 회수 시간 표시';
+  String get whatsNewSmooth => '✨ 컵 탭과 떨어지는 펄: 효과를 깔끔하게 다듬고 마지막 수까지 보여 드려요';
 
   @override
   String get whatsNewLater => '나중에';

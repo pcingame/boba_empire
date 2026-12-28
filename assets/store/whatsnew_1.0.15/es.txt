@@ -1,0 +1,7 @@
+Novedades: INICIO MÁS FÁCIL Y MONEDAS SIN CONEXIÓN
+
+• Corregido: a veces no recibías las Monedas sin conexión al volver al juego
+• Preparar pedidos: ayuda paso a paso en tu primer vaso
+• Inicio más rápido: las etapas 2 y 3 cuestan menos y las primeras misiones son más fáciles
+• Jefe diario: corregido el número de anuncios restantes
+• Toques al vaso y Perlas que caen: efectos más limpios y se ve entera la última jugada

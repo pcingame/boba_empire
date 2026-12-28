@@ -1474,11 +1474,11 @@
       "version": {"type": "String"}
     }
   },
-  "whatsNewMonthly": "🗓️ Desafío mensual: 3 grandes metas + cofre mensual con 500💎 y un accesorio Épico",
-  "whatsNewTrophy": "🏛️ Salón de la fama: 11 insignias de hitos en Mi perfil",
-  "whatsNewComeback": "🎁 Regalo de bienvenida para quien vuelve tras 3+ días",
-  "whatsNewRecap": "🧾 Resumen semanal al empezar una nueva semana",
-  "whatsNewBranchGems": "🌏 Sucursales: se abren con 💎, +25% de ingresos por nivel, con tiempo de retorno",
+  "whatsNewOffline": "💰 Corregido: a veces no recibías las Monedas sin conexión al volver al juego",
+  "whatsNewFirstCup": "🧋 Preparar pedidos: ayuda paso a paso en tu primer vaso",
+  "whatsNewFaster": "🚀 Inicio más rápido: las etapas 2 y 3 cuestan menos y las primeras misiones son más fáciles",
+  "whatsNewBossAds": "👹 Jefe diario: corregido el número de anuncios restantes",
+  "whatsNewSmooth": "✨ Toques al vaso y Perlas que caen: efectos más limpios y se ve entera la última jugada",
   "whatsNewLater": "Después",
   "whatsNewOpen": "Probar",
   "marketWallet": "{n} Monedas de Mercado",

@@ -1,0 +1,7 @@
+Novidades: COMEÇO MAIS FÁCIL E MOEDAS OFFLINE CORRIGIDAS
+
+• Corrigido: às vezes as Moedas offline não eram recebidas ao reabrir o jogo
+• Preparar pedidos: ajuda passo a passo no primeiro copo
+• Começo mais rápido: etapas 2 e 3 mais baratas e primeiras missões mais fáceis
+• Chefão diário: corrigido o número de anúncios restantes
+• Toques no copo e Pérolas Caindo: efeitos mais limpos e a última jogada aparece inteira

@@ -3980,23 +3980,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get whatsNewMonthly =>
-      '🗓️ Monthly challenge: 3 big goals + a monthly chest with 500💎 and an Epic accessory';
+  String get whatsNewOffline =>
+      '💰 Fixed offline Coins sometimes missing when you reopen the game';
 
   @override
-  String get whatsNewTrophy =>
-      '🏛️ Hall of fame: 11 milestone badges on My Profile';
+  String get whatsNewFirstCup =>
+      '🧋 Brew by order: step-by-step help for your first cup';
 
   @override
-  String get whatsNewComeback =>
-      '🎁 Welcome-back gift for players away 3+ days';
+  String get whatsNewFaster =>
+      '🚀 Faster start: stages 2 and 3 cost less, early quests are easier';
 
   @override
-  String get whatsNewRecap => '🧾 Weekly recap when a new week starts';
+  String get whatsNewBossAds =>
+      '👹 Daily boss: fixed the wrong number of ad views left';
 
   @override
-  String get whatsNewBranchGems =>
-      '🌏 Branches: open with 💎, +25% income per level, payback time shown';
+  String get whatsNewSmooth =>
+      '✨ Cup taps and Falling Pearls: cleaner effects, and you see the final move play out';
 
   @override
   String get whatsNewLater => 'Later';

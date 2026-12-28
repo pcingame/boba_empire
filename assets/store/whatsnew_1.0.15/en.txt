@@ -1,0 +1,7 @@
+New: EASIER START, OFFLINE COINS FIXED!
+
+• Fixed offline Coins sometimes missing when you reopen the game
+• Brew by order: step-by-step help for your first cup
+• Faster start: stages 2 and 3 cost less, early quests are easier
+• Daily boss: fixed the wrong number of ad views left
+• Cup taps and Falling Pearls: cleaner effects, and you see the final move play out

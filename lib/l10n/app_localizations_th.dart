@@ -3964,23 +3964,24 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get whatsNewMonthly =>
-      '🗓️ ภารกิจประจำเดือน: เป้าหมายใหญ่ 3 ข้อ + หีบประจำเดือน 500💎 และอุปกรณ์เสริมระดับ Epic';
+  String get whatsNewOffline =>
+      '💰 แก้ปัญหาเปิดเกมใหม่แล้วบางครั้งไม่ได้รับเหรียญออฟไลน์';
 
   @override
-  String get whatsNewTrophy =>
-      '🏛️ หอเกียรติยศ: เหรียญเกียรติยศ 11 ชิ้นในโปรไฟล์ของฉัน';
+  String get whatsNewFirstCup =>
+      '🧋 ชงตามออเดอร์: มีคำแนะนำทีละขั้นสำหรับแก้วแรก';
 
   @override
-  String get whatsNewComeback =>
-      '🎁 ของขวัญต้อนรับกลับสำหรับผู้ที่หายไป 3 วันขึ้นไป';
+  String get whatsNewFaster =>
+      '🚀 เริ่มเกมเร็วขึ้น: ด่าน 2 และ 3 ถูกลง ภารกิจช่วงแรกง่ายขึ้น';
 
   @override
-  String get whatsNewRecap => '🧾 สรุปประจำสัปดาห์เมื่อขึ้นสัปดาห์ใหม่';
+  String get whatsNewBossAds =>
+      '👹 บอสรายวัน: แก้จำนวนครั้งดูโฆษณาที่เหลือซึ่งแสดงผิด';
 
   @override
-  String get whatsNewBranchGems =>
-      '🌏 สาขา: เปิดด้วย 💎 รายได้ +25% ต่อเลเวล แสดงเวลาคืนทุน';
+  String get whatsNewSmooth =>
+      '✨ การแตะแก้วและ ไข่มุกร่วง: เอฟเฟกต์สะอาดตาขึ้น และเห็นตาสุดท้ายจนจบ';
 
   @override
   String get whatsNewLater => 'ไว้ทีหลัง';

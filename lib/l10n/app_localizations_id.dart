@@ -3976,23 +3976,24 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get whatsNewMonthly =>
-      '🗓️ Tantangan bulanan: 3 target besar + peti bulanan berisi 500💎 dan aksesori Epik';
+  String get whatsNewOffline =>
+      '💰 Perbaikan: Koin offline kadang tidak diterima saat membuka game lagi';
 
   @override
-  String get whatsNewTrophy =>
-      '🏛️ Hall of fame: 11 lencana pencapaian di Profil Saya';
+  String get whatsNewFirstCup =>
+      '🧋 Racik sesuai pesanan: panduan langkah demi langkah untuk gelas pertama';
 
   @override
-  String get whatsNewComeback =>
-      '🎁 Hadiah selamat datang kembali untuk yang absen 3+ hari';
+  String get whatsNewFaster =>
+      '🚀 Awal lebih cepat: tahap 2 dan 3 lebih murah, misi awal lebih mudah';
 
   @override
-  String get whatsNewRecap => '🧾 Rekap mingguan saat minggu baru dimulai';
+  String get whatsNewBossAds =>
+      '👹 Bos harian: perbaikan jumlah sisa tayangan iklan yang salah';
 
   @override
-  String get whatsNewBranchGems =>
-      '🌏 Cabang: dibuka dengan 💎, +25% pendapatan per level, waktu balik modal ditampilkan';
+  String get whatsNewSmooth =>
+      '✨ Ketukan gelas dan Mutiara Jatuh: efek lebih rapi, langkah terakhir terlihat utuh';
 
   @override
   String get whatsNewLater => 'Nanti';

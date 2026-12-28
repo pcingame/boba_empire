@@ -1,0 +1,7 @@
+Mới: DỄ CHƠI HƠN, SỬA LỖI XU NGOẠI TUYẾN!
+
+• Sửa lỗi mở lại game có lúc không nhận được Xu ngoại tuyến
+• Pha theo đơn: chỉ dẫn từng bước cho ly đầu tiên
+• Đầu game nhanh hơn: giai đoạn 2 và 3 mở rẻ hơn, nhiệm vụ đầu dễ hơn
+• Boss ngày: sửa số lượt xem quảng cáo còn lại hiện sai
+• Chạm ly và Trân Châu Rơi: hiệu ứng gọn hơn, xem trọn nước cuối

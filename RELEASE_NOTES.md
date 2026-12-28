@@ -9,6 +9,25 @@ người bản ngữ soát.
 
 ---
 
+## 1.0.15 (+30) — chưa nộp (iOS chậm nhất 18/1/2027)
+
+**Bản trước:** 1.0.14 (+29).
+
+**Nội dung:**
+- **Sửa mất Xu ngoại tuyến / quà trở lại** khi mở lại app; `session_end`, `purchase_delivered` ghi đúng một lần.
+- **Người mới:** chạm ly được ngay, cốt truyện đợi sau lần mua đầu; giá mở GĐ2 2.000 → 300, GĐ3 500.000 → 100.000; nhiệm vụ đầu 1.000 → 150 Xu, 15 → 8 cấp; nút ghi còn thiếu bao nhiêu Xu; các mục màn chính mở dần tới GĐ4 (người chơi cũ thấy đủ như trước).
+- **Pha theo đơn:** chỉ từng bước cho ly đầu tiên.
+- **Mời bật thông báo** sau khi mở GĐ2; **xin đánh giá App Store** sau Nhượng quyền (một lần).
+- **Boss ngày:** số lượt quảng cáo còn lại hiện đúng (Android đã có).
+- **Giao diện, hiệu ứng** (xem `UI_ANIMATION_REVIEW.md`): chạm ly, Trân Châu Rơi, PK pha đơn không mất lượt gửi. ⚠️ Phần này phải được commit trước khi build.
+- Gỡ mã quà dành cho reviewer.
+
+Soạn sẵn: `assets/store/whatsnew_1.0.15/` (không emoji, dưới 500 ký tự), hộp "Có gì mới" trong app, `APP_REVIEW_NOTES_1.0.15.md`. Mô tả store dùng lại `description_1.0.14`. KHÔNG có SQL bắt buộc cho người chơi (`admin_metrics_schema.sql` chỉ phục vụ admin). Remote Config: các nút mới (`stage2UnlockCost`, `stage3UnlockCost`, `progressiveUi`) không cần đặt, thiếu thì app dùng số trong bản.
+
+**Lệnh build iOS:** `flutter build ipa --release --export-options-plist=ios/ExportOptions.plist --dart-define=IAP_VERIFY_ENDPOINT=https://boba-receipt-server-411559711815.asia-southeast1.run.app/verify` → Xcode Organizer. **Android:** tag có chú thích `android-v1.0.15` (nội dung tag = ghi chú bản mới).
+
+⚠️ Bản dịch máy chưa có người bản ngữ duyệt.
+
 ## 1.0.14 (+29) — 2026-10-29
 
 **Bản trước:** 1.0.13 (+27) đã live trên store.

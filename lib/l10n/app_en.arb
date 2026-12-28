@@ -1474,11 +1474,11 @@
       "version": {"type": "String"}
     }
   },
-  "whatsNewMonthly": "🗓️ Monthly challenge: 3 big goals + a monthly chest with 500💎 and an Epic accessory",
-  "whatsNewTrophy": "🏛️ Hall of fame: 11 milestone badges on My Profile",
-  "whatsNewComeback": "🎁 Welcome-back gift for players away 3+ days",
-  "whatsNewRecap": "🧾 Weekly recap when a new week starts",
-  "whatsNewBranchGems": "🌏 Branches: open with 💎, +25% income per level, payback time shown",
+  "whatsNewOffline": "💰 Fixed offline Coins sometimes missing when you reopen the game",
+  "whatsNewFirstCup": "🧋 Brew by order: step-by-step help for your first cup",
+  "whatsNewFaster": "🚀 Faster start: stages 2 and 3 cost less, early quests are easier",
+  "whatsNewBossAds": "👹 Daily boss: fixed the wrong number of ad views left",
+  "whatsNewSmooth": "✨ Cup taps and Falling Pearls: cleaner effects, and you see the final move play out",
   "whatsNewLater": "Later",
   "whatsNewOpen": "Try it",
   "marketWallet": "{n} Market Coins",

@@ -3971,23 +3971,24 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get whatsNewMonthly =>
-      '🗓️ Thử thách tháng: 3 mục tiêu lớn + rương tháng 500💎 và phụ kiện Sử thi';
+  String get whatsNewOffline =>
+      '💰 Sửa lỗi mở lại game có lúc không nhận được Xu ngoại tuyến';
 
   @override
-  String get whatsNewTrophy =>
-      '🏛️ Phòng truyền thống: 11 huy hiệu cột mốc trên Hồ sơ của tôi';
+  String get whatsNewFirstCup =>
+      '🧋 Pha theo đơn: chỉ dẫn từng bước cho ly đầu tiên';
 
   @override
-  String get whatsNewComeback =>
-      '🎁 Quà chào mừng trở lại cho người vắng từ 3 ngày';
+  String get whatsNewFaster =>
+      '🚀 Đầu game nhanh hơn: giai đoạn 2 và 3 mở rẻ hơn, nhiệm vụ đầu dễ hơn';
 
   @override
-  String get whatsNewRecap => '🧾 Tổng kết tuần mỗi khi sang tuần mới';
+  String get whatsNewBossAds =>
+      '👹 Boss ngày: sửa số lượt xem quảng cáo còn lại hiện sai';
 
   @override
-  String get whatsNewBranchGems =>
-      '🌏 Chi nhánh: mở bằng 💎, +25% thu nhập mỗi cấp, hiện thời gian hoàn vốn';
+  String get whatsNewSmooth =>
+      '✨ Chạm ly và Trân Châu Rơi: hiệu ứng gọn hơn, xem trọn nước cuối';
 
   @override
   String get whatsNewLater => 'Để sau';

@@ -3989,23 +3989,24 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get whatsNewMonthly =>
-      '🗓️ Desafio mensal: 3 grandes metas + baú mensal com 500💎 e um acessório Épico';
+  String get whatsNewOffline =>
+      '💰 Corrigido: às vezes as Moedas offline não eram recebidas ao reabrir o jogo';
 
   @override
-  String get whatsNewTrophy =>
-      '🏛️ Salão da fama: 11 insígnias de marcos em Meu perfil';
+  String get whatsNewFirstCup =>
+      '🧋 Preparar pedidos: ajuda passo a passo no primeiro copo';
 
   @override
-  String get whatsNewComeback =>
-      '🎁 Presente de boas-vindas para quem volta após 3+ dias';
+  String get whatsNewFaster =>
+      '🚀 Começo mais rápido: etapas 2 e 3 mais baratas e primeiras missões mais fáceis';
 
   @override
-  String get whatsNewRecap => '🧾 Resumo semanal quando começa uma nova semana';
+  String get whatsNewBossAds =>
+      '👹 Chefão diário: corrigido o número de anúncios restantes';
 
   @override
-  String get whatsNewBranchGems =>
-      '🌏 Filiais: abertas com 💎, +25% de renda por nível, com tempo de retorno';
+  String get whatsNewSmooth =>
+      '✨ Toques no copo e Pérolas Caindo: efeitos mais limpos e a última jogada aparece inteira';
 
   @override
   String get whatsNewLater => 'Depois';
