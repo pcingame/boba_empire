@@ -11,6 +11,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,12 +126,25 @@ class Match3View {
 }
 
 class Match3Panel extends ConsumerStatefulWidget {
-  const Match3Panel({super.key, required this.view, required this.onSwap});
+  const Match3Panel({
+    super.key,
+    required this.view,
+    required this.onSwap,
+    this.onSettled,
+    this.shortSwipes = false,
+  });
+
+  /// Chỉ dùng ở màn chơi riêng. Giữ ngưỡng hệ thống trong trang có thể cuộn.
+  final bool shortSwipes;
 
   final Match3View view;
 
   /// Trả true nếu nước hợp lệ và đã được nhận.
   final bool Function(int cell, int dir) onSwap;
+
+  /// Báo sau khung hình bàn đã ổn định, kể cả khi dựng lại từ các ô cuối.
+  /// Có thể báo lại khi widget cha dựng lại cùng một nước.
+  final ValueChanged<int>? onSettled;
 
   @override
   ConsumerState<Match3Panel> createState() => _Match3PanelState();
@@ -441,6 +455,14 @@ class _Match3PanelState extends ConsumerState<Match3Panel> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_animating && widget.onSettled != null) {
+      final moveId = widget.view.moveId;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_animating && widget.view.moveId == moveId) {
+          widget.onSettled?.call(moveId);
+        }
+      });
+    }
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     return LayoutBuilder(builder: (context, box) {
@@ -521,24 +543,32 @@ class _Match3PanelState extends ConsumerState<Match3Panel> {
                       ],
                     ),
                   ),
-                  Column(
-                    children: [
-                      for (var r = 0; r < m3Size; r++)
-                        Row(
-                          children: [
-                            for (var c = 0; c < m3Size; c++)
-                              _HitCell(
-                                key: Key('m3-tile-${r * m3Size + c}'),
-                                size: cell,
-                                selected: _selected == r * m3Size + c,
-                                flashing: _flashA == r * m3Size + c || _flashB == r * m3Size + c,
-                                hint: _hintCell == r * m3Size + c || _hintOther == r * m3Size + c,
-                                onTap: () => _onTap(r * m3Size + c),
-                                onSwipe: (v) => _onSwipe(r * m3Size + c, v),
-                              ),
-                          ],
-                        ),
-                    ],
+                  MediaQuery(
+                    data: widget.shortSwipes
+                        ? MediaQuery.of(context).copyWith(
+                            gestureSettings: DeviceGestureSettings(touchSlop: cell * 0.18),
+                          )
+                        : MediaQuery.of(context),
+                    child: Column(
+                      children: [
+                        for (var r = 0; r < m3Size; r++)
+                          Row(
+                            children: [
+                              for (var c = 0; c < m3Size; c++)
+                                _HitCell(
+                                  key: Key('m3-tile-${r * m3Size + c}'),
+                                  size: cell,
+                                  shortSwipes: widget.shortSwipes,
+                                  selected: _selected == r * m3Size + c,
+                                  flashing: _flashA == r * m3Size + c || _flashB == r * m3Size + c,
+                                  hint: _hintCell == r * m3Size + c || _hintOther == r * m3Size + c,
+                                  onTap: () => _onTap(r * m3Size + c),
+                                  onSwipe: (v) => _onSwipe(r * m3Size + c, v),
+                                ),
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -650,6 +680,7 @@ class _HitCell extends StatefulWidget {
     required this.hint,
     required this.onTap,
     required this.onSwipe,
+    required this.shortSwipes,
   });
 
   final double size;
@@ -657,6 +688,7 @@ class _HitCell extends StatefulWidget {
   final bool flashing;
   final bool hint;
   final VoidCallback onTap;
+  final bool shortSwipes;
   final void Function(Offset delta) onSwipe;
 
   @override
@@ -674,6 +706,7 @@ class _HitCellState extends State<_HitCell> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTap,
+      dragStartBehavior: widget.shortSwipes ? DragStartBehavior.down : DragStartBehavior.start,
       onPanStart: (_) {
         _drag = Offset.zero;
         _fired = false;
@@ -682,6 +715,11 @@ class _HitCellState extends State<_HitCell> {
       onPanUpdate: (d) {
         if (_fired) return;
         _drag += d.delta;
+        if (widget.shortSwipes) {
+          final x = _drag.dx.abs(), y = _drag.dy.abs();
+          // Chờ hướng rõ ràng để đường chéo không vô tình tiêu một nước.
+          if (x < y * 1.25 && y < x * 1.25) return;
+        }
         if (_drag.distance >= size * 0.3) {
           _fired = true;
           widget.onSwipe(_drag);

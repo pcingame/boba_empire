@@ -179,6 +179,9 @@ class BobaEmpireApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      // Cảnh đã chuyển mờ riêng. Đổi bảng màu một lần để tránh dựng và
+      // vẽ lại toàn bộ cửa hàng trên từng khung khi lên giai đoạn.
+      themeAnimationDuration: Duration.zero,
       themeMode: ThemeMode.system,
       theme: _buildTheme(Brightness.light, seed),
       darkTheme: _buildTheme(Brightness.dark, seed),

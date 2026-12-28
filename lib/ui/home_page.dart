@@ -76,6 +76,9 @@ import 'widgets/clay.dart';
 import 'widgets/gain_effects.dart';
 import 'widgets/idle_mascot.dart';
 import 'widgets/mascot.dart';
+import 'widgets/decorative_motion.dart';
+import 'widgets/effects_quality.dart';
+import 'widgets/tap_coin_burst.dart';
 import 'widgets/motion.dart';
 import 'widgets/one_shot_lottie.dart';
 import 'widgets/phone_width.dart';
@@ -137,6 +140,23 @@ class _HomePageState extends ConsumerState<HomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Giải mã ảnh trước khi người chơi mở khóa để khung chuyển cảnh
+    // không phải chờ ảnh mới. Chỉ giữ trước một cảnh sắp mua được.
+    ref.listenManual(
+      gameControllerProvider.select((s) {
+        final next = Balance.nextStageConfig(s.stage);
+        return next != null && s.money >= next.unlockCost ? next.stage : null;
+      }),
+      (_, stage) {
+        if (stage == null) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            unawaited(precacheImage(AssetImage('assets/scene/stage$stage.png'), context));
+          }
+        });
+      },
+      fireImmediately: true,
+    );
     // Nghe kết quả mua hàng để trao thưởng (stub phát rỗng → an toàn).
     _iapSub = ref.read(iapServiceProvider).purchases.listen(_onPurchase);
     _bankOrderSub = ref
@@ -583,6 +603,12 @@ class _HomePageState extends ConsumerState<HomePage>
       },
     );
 
+    return DecorativeMotion(
+      child: _homeLayout(),
+    );
+  }
+
+  Widget _homeLayout() {
     return PhoneWidth(
       child: Scaffold(
         // Không còn AppBar (56dp chỉ chứa tên game + 📖 ⚙): 📖 ⚙ nằm hai bên số
@@ -669,9 +695,8 @@ class _BottomBar extends ConsumerWidget {
         color: theme.colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 10,
-            offset: const Offset(0, -3),
+            color: Colors.black.withValues(alpha: 0.08),
+            offset: const Offset(0, -1),
           ),
         ],
       ),
@@ -978,15 +1003,14 @@ class _MoneyHeader extends ConsumerWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.10),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.06),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Column(
         children: [
-          // Hàng trên: 2 nút (Nhiệm vụ & Quà · Sưu tập) rộng đều nhau chiếm
+          // Hàng trên: các lối tắt đã mở rộng đều nhau chiếm
           // TRỌN hàng — chip 💎/VIP đã chuyển xuống hàng tiền để chữ không bị
           // cắt/co nhỏ. Chữ trong mỗi nút co vừa (FittedBox), không "…".
           Row(
@@ -1059,7 +1083,9 @@ class _MoneyHeader extends ConsumerWidget {
               ],
               EffectOnIncrease(
                 value: gems,
-                asset: AnimAssets.gemBurst,
+                // Thưởng thành tựu có thể trùng lúc đổi cảnh. Chỉ nháy sáng
+                // trên chip, giữ hiệu ứng kim cương lớn cho màn nhận thưởng.
+                asset: AnimAssets.sparkle,
                 child: ClayChip(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   child: Text(
@@ -1216,6 +1242,35 @@ void _collectWalkerTip(BuildContext context, WidgetRef ref, Offset at) {
     ));
 }
 
+/// Trộn alpha khi vẽ chính ảnh thay vì áp opacity cho cả lớp đã cắt và phóng.
+/// Cảnh cũ giữ nguyên phía dưới đến khi ảnh mới phủ kín.
+Widget _fadeScene(Widget child, Animation<double> animation) {
+  final scene = child as _SceneImage;
+  return _SceneImage(stage: scene.stage, opacity: animation);
+}
+
+class _SceneImage extends StatelessWidget {
+  const _SceneImage({super.key, required this.stage, this.opacity});
+
+  final int stage;
+  final Animation<double>? opacity;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: Transform.scale(
+      scale: _sceneZoom,
+      alignment: Alignment.bottomCenter,
+      child: Image.asset(
+        'assets/scene/stage$stage.png',
+        opacity: opacity,
+        fit: BoxFit.fitWidth,
+        alignment: Alignment.bottomCenter,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      ),
+    ),
+  );
+}
+
 /// Backdrop cảnh quán theo giai đoạn (Xe đẩy → Kiosk → Chuỗi cafe) với vùng
 /// chạm nổi lên trên. Đổi cảnh mượt (crossfade) khi mở khóa giai đoạn mới —
 /// phần thưởng thị giác cho tiến trình.
@@ -1246,7 +1301,9 @@ class _StageScene extends ConsumerWidget {
         RepaintBoundary(
             child: AnimatedSwitcher(
           duration:
-              _reduceMotion ? Duration.zero : const Duration(milliseconds: 500),
+              !DecorativeMotion.allowedOf(context) || _reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 500),
           layoutBuilder: (currentChild, previousChildren) => Stack(
             fit: StackFit.expand,
             children: [
@@ -1254,24 +1311,9 @@ class _StageScene extends ConsumerWidget {
               ?currentChild,
             ],
           ),
-          child: ClipRect(
-            key: ValueKey(n),
-            // fitWidth + phóng [_sceneZoom] rồi căn đáy: xe đẩy choán khung,
-            // bánh xe trên "sàn" ở mép dưới, chỉ cắt nhẹ hai mép. Khoảng trống
-            // còn lại phía trên do [ColoredBox] nền trời lấp.
-            child: Transform.scale(
-              scale: _sceneZoom,
-              alignment: Alignment.bottomCenter,
-              child: Image.asset(
-                'assets/scene/stage$n.png',
-                fit: BoxFit.fitWidth,
-                alignment: Alignment.bottomCenter,
-                // Thiếu asset (vd môi trường test) → nền trơn thay vì vỡ.
-                errorBuilder: (context, error, stack) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-          ),
+          switchOutCurve: const Threshold(0),
+          transitionBuilder: _fadeScene,
+          child: _SceneImage(key: ValueKey(n), stage: n),
         )),
         // Dark mode: phủ lớp mờ để cảnh sáng hoà với nền tối + cup nổi rõ.
         if (theme.brightness == Brightness.dark)
@@ -1280,8 +1322,8 @@ class _StageScene extends ConsumerWidget {
           ),
         // Hạt trang trí theo giai đoạn (bụi, lá, hơi nước, đốm vàng, sao…); theo mức chất lượng.
         StageAmbience(stage: n),
-        const _TapArea(),
-        // Khách đi ngang quán (giai đoạn 1–12); thưa dần theo mức chất lượng, Tắt = không có. Nằm TRÊN
+        const RepaintBoundary(child: _TapArea()),
+        // Khách ghé quán (giai đoạn 1–12), cùng lịch ở mọi mức hiệu ứng. Nằm TRÊN
         // vùng chạm để bong bóng boa luôn bấm được (phần Lottie của khách không chặn chạm).
         StageWalkers(
           stage: n,
@@ -1347,19 +1389,28 @@ class _TapAreaState extends ConsumerState<_TapArea>
     });
   int _comboCount = 0;
 
-  final math.Random _rng = math.Random();
-  final List<_Floater> _floaters = [];
+  double _comboGain = 0;
+  bool _gainOnLeft = false;
 
   // Chặn giật khung hình khi chạm liên tục nhanh (đúng kiểu chơi idle/
   // clicker) — xem TapEffectGate (one_shot_lottie.dart) cho lý do.
   final _coinsEffectGate = TapEffectGate(minGapMs: 90);
 
-  // Chặn phình vô hạn nếu chạm nhanh hơn tốc độ mỗi số bay tự biến mất
-  // (~850ms) — giữ tối đa vài số cùng lúc, đủ để nhìn vẫn "dồn dập" mà không
-  // tích luỹ hàng chục widget animation sống cùng lúc.
-  static const _maxFloaters = 12;
   static const _maxCoinEffects = 3;
-  int _coinEffectsAlive = 0;
+  final _coinEffects = <Key>{};
+  bool _animate = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _animate = DecorativeMotion.allowedOf(context) && !_reduceMotion;
+    if (!_animate) {
+      _pop.reset();
+      _combo.reset();
+      _comboCount = 0;
+      _coinEffects.clear();
+    }
+  }
 
   @override
   void dispose() {
@@ -1369,44 +1420,25 @@ class _TapAreaState extends ConsumerState<_TapArea>
   }
 
   void _onTap() {
-    // Squish rồi bật vượt (hữu hạn nên pumpAndSettle không treo).
-    _pop.forward(from: 0);
     HapticFeedback.lightImpact();
     final gained = ref.read(gameControllerProvider.notifier).tapCup();
     ref.read(audioServiceProvider).play(Sfx.tap);
+    if (!_animate) return;
+    _pop.forward(from: 0);
 
-    // ref.read(clockProvider)() thay vì DateTime.now(): dùng chung đồng hồ
-    // bơm được của cả app (test override qua clockProvider) — quyết định
-    // gộp/không gộp hiệu ứng test được xác định, không phụ thuộc tốc độ máy
-    // chạy test thật.
-    // Hiệu ứng đồng xu dài ~2.5s, 15 lớp: chạm liên tục (cổng 90ms) từng sinh tới
-    // ~28 Lottie chồng nhau cùng lúc — đo trên Android thật là nguyên nhân chính
-    // làm rớt khung (raster ~29ms/khung). Chỉ cho tối đa [_maxCoinEffects] bản sống
-    // cùng lúc, phát nhanh hơn để ngắn lại.
-    if (_coinEffectsAlive < _maxCoinEffects &&
-        _coinsEffectGate.allow(ref.read(clockProvider)())) {
-      _coinEffectsAlive++;
-      playEffect(
-        context,
-        AnimAssets.coins,
-        size: 140,
-        speed: 1.6,
-        onFinished: () => _coinEffectsAlive--,
-      );
-    }
-
-    final key = UniqueKey();
     setState(() {
-      _comboCount = _combo.isAnimating ? _comboCount + 1 : 1;
-      if (_floaters.length >= _maxFloaters) _floaters.removeAt(0);
-      _floaters.add(_Floater(
-        key: key,
-        text: '+${formatNumber(gained)}',
-        dx: (_rng.nextDouble() - 0.5) * 0.7,
-        onDone: () {
-          if (mounted) setState(() => _floaters.removeWhere((f) => f.key == key));
-        },
-      ));
+      final quality = EffectsController.instance.quality.value;
+      if ((quality == EffectsQuality.medium || quality == EffectsQuality.high) &&
+          _coinEffects.length < _maxCoinEffects &&
+          _coinsEffectGate.allow(ref.read(clockProvider)())) {
+        _coinEffects.add(UniqueKey());
+      }
+      if (_comboCount == 0) {
+        _comboGain = 0;
+        _gainOnLeft = !_gainOnLeft;
+      }
+      _comboCount++;
+      _comboGain += gained;
     });
     _combo.forward(from: 0);
   }
@@ -1417,36 +1449,41 @@ class _TapAreaState extends ConsumerState<_TapArea>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Stack(
-      alignment: Alignment.center,
+      fit: StackFit.expand,
       children: [
-        ..._floaters,
-        if (_comboCount >= 2)
-          Align(
-            alignment: const Alignment(0, -0.62),
-            child: AnimatedBuilder(
-              animation: _combo,
-              builder: (context, child) => Opacity(
-                opacity: (1 - _combo.value * _combo.value).clamp(0.0, 1.0),
-                child: Transform.scale(
-                  scale: 1 + 0.25 * (1 - _combo.value),
-                  child: child,
-                ),
-              ),
-              child: Text(
-                'COMBO ×$_comboCount',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: theme.colorScheme.tertiary,
-                ),
-              ),
+        _circle,
+        if (_comboCount > 0)
+          IgnorePointer(
+            child: _TapFeedback(
+              coins: [
+                for (final key in _coinEffects)
+                  TapCoinBurst(
+                    key: key,
+                    onDone: () => setState(() => _coinEffects.remove(key)),
+                  ),
+              ],
+              progress: _combo,
+              count: _comboCount,
+              gain: _comboGain,
+              left: _gainOnLeft,
             ),
           ),
-        _circle,
       ],
     );
   }
+}
+
+/// Dùng cùng hình học cho vòng chạm và chữ, kể cả khi banner đổi chiều cao cảnh.
+({double side, double alignment, double top}) _cupLayout(BoxConstraints box) {
+  final h = box.maxHeight;
+  final side = (h - 36).clamp(120.0, 172.0);
+  // Ảnh cảnh neo đáy, mặt quầy ở 58% chiều cao ảnh.
+  final imgH = box.maxWidth / 2 * _sceneZoom;
+  final counterY = (h - imgH) + imgH * 0.58;
+  final alignment = (2 * counterY / h - 1).clamp(-0.4, 0.78);
+  final top = (h - side) * (1 + alignment) / 2;
+  return (side: side, alignment: alignment, top: top);
 }
 
 /// Vòng cốc chạm — tách riêng và dựng MỘT lần (instance giữ trong state) để mỗi cú
@@ -1463,17 +1500,10 @@ class _TapCircle extends StatelessWidget {
     final theme = Theme.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final h = constraints.maxHeight;
-        // Vòng chạm co theo chiều cao vùng cảnh: giai đoạn sau shop cao hơn
-        // → cảnh thấp lại, nếu để cố định sẽ bị Stack cắt. Chừa 36px cho bóng.
-        final side = (h - 36).clamp(120.0, 172.0);
-        // Ảnh scene neo đáy, cao ~ (w/2)·[_sceneZoom]; quầy ở ~58% chiều
-        // cao ảnh. Neo cup NGỒI TRÊN QUẦY theo trục dọc thực tế của khung.
-        final imgH = constraints.maxWidth / 2 * _sceneZoom;
-        final counterY = (h - imgH) + imgH * 0.58;
-        final av = (2 * counterY / h - 1).clamp(-0.4, 0.78);
+        final cup = _cupLayout(constraints);
+        final side = cup.side;
         return Align(
-          alignment: Alignment(0, av),
+          alignment: Alignment(0, cup.alignment),
           child: GestureDetector(
             onTap: onTap,
             // RepaintBoundary: pop/thở của cup lặp mỗi frame → cô lập layer.
@@ -1491,12 +1521,11 @@ class _TapCircle extends StatelessWidget {
                 height: side,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: theme.colorScheme.secondaryContainer,
+                  color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.87),
                   boxShadow: [
                     BoxShadow(
                       color:
-                          theme.colorScheme.shadow.withValues(alpha: 0.25),
-                      blurRadius: 12,
+                          theme.colorScheme.shadow.withValues(alpha: 0.12),
                       offset: const Offset(0, 4),
                     ),
                   ],
@@ -1510,18 +1539,31 @@ class _TapCircle extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Animation nếu có file, ngược lại emoji 🧋. Bob nhẹ cho có hồn.
-                      // RepaintBoundary RIÊNG cho phần luôn động (bob + Lottie 60fps):
-                      // không có thì mỗi khung vẽ lại cả vòng + bóng blur của nó (chỉ
-                      // vì một con cốc 72dp nhún) — nguyên nhân khiến màn chính vẽ
-                      // lại toàn bộ 60 lần/giây kể cả khi đứng yên.
                       // IdleMascot: 30Hz bằng Timer (không ticker 60Hz) — xem idle_mascot.dart.
-                      RepaintBoundary(
-                        child: IdleMascot(
-                          asset: AnimAssets.cup,
-                          emoji: '🧋',
-                          size: 72,
-                          animate: !_reduceMotion,
-                        ),
+                      Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          Positioned(
+                            bottom: 3,
+                            child: Container(
+                              width: 36,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.shadow.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                            ),
+                          ),
+                          RepaintBoundary(
+                            child: IdleMascot(
+                              asset: AnimAssets.cup,
+                              pauseWhile: popScale,
+                              emoji: '🧋',
+                              size: (side - 60).clamp(72.0, 88.0),
+                              animate: DecorativeMotion.allowedOf(context) && !_reduceMotion,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       SizedBox(
@@ -1546,58 +1588,89 @@ class _TapCircle extends StatelessWidget {
   }
 }
 
-/// Số "+X" bay lên và mờ dần khi chạm ly — phản hồi tức thì cho mỗi cú chạm.
-class _Floater extends StatefulWidget {
-  const _Floater({
-    required super.key,
-    required this.text,
-    required this.dx,
-    required this.onDone,
+/// Một tổng cho cả chuỗi chạm, đổi bên khi bắt đầu chuỗi mới.
+class _TapFeedback extends StatelessWidget {
+  const _TapFeedback({
+    required this.coins,
+    required this.progress,
+    required this.count,
+    required this.gain,
+    required this.left,
   });
 
-  final String text;
-  final double dx;
-  final VoidCallback onDone;
-
-  @override
-  State<_Floater> createState() => _FloaterState();
-}
-
-class _FloaterState extends State<_Floater>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 850),
-  )..forward().whenComplete(widget.onDone);
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
+  final List<TapCoinBurst> coins;
+  final Animation<double> progress;
+  final int count;
+  final double gain;
+  final bool left;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return RepaintBoundary(
-        child: AnimatedBuilder(
-      animation: _c,
-      builder: (context, child) {
-        final t = _c.value;
-        return Align(
-          alignment: Alignment(widget.dx, -0.05 - t * 0.55),
-          child: Opacity(opacity: (1 - t).clamp(0.0, 1.0), child: child),
-        );
-      },
-      child: Text(
-        widget.text,
-        style: theme.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w800,
-          color: theme.colorScheme.primary,
-          shadows: const [Shadow(blurRadius: 4, color: Colors.black26)],
+    final colors = Theme.of(context).colorScheme;
+    Widget badge(String label, Color background, Color foreground, double size) {
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(color: background, shape: const StadiumBorder()),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+            child: Text(label, style: TextStyle(
+              fontSize: size, height: 1.1, fontWeight: FontWeight.w900, color: foreground,
+            )),
+          ),
         ),
-      ),
-    ));
+      );
+    }
+
+    return LayoutBuilder(builder: (context, box) {
+      final cup = _cupLayout(box);
+      final gutter = (box.maxWidth - cup.side * 1.06) / 2;
+      // Chỉ mờ dần khi đã ngừng chạm. Tránh trộn alpha trên cả cảnh mỗi khung.
+      final opacity = Tween(begin: 1.0, end: 0.0)
+          .chain(CurveTween(curve: const Interval(0.7, 1)))
+          .animate(progress);
+      final diameter = math.min(cup.side, 140.0);
+      return Stack(children: [
+          for (final burst in coins)
+            Positioned(
+              key: burst.key,
+              left: (box.maxWidth - diameter) / 2,
+              top: cup.top + (cup.side - diameter) / 2,
+              width: diameter,
+              height: diameter,
+              child: burst,
+            ),
+          if (count > 1)
+            Positioned(
+              top: 0,
+              left: box.maxWidth * 0.25,
+              right: box.maxWidth * 0.25,
+              height: cup.top.clamp(16.0, 36.0),
+              child: FadeTransition(
+                opacity: opacity,
+                child: badge('COMBO ×$count', colors.tertiaryContainer,
+                    colors.onTertiaryContainer, 16),
+              ),
+            ),
+          Positioned(
+            left: left ? 4 : null,
+            right: left ? null : 4,
+            width: (gutter - 8).clamp(0.0, 120.0),
+            top: cup.top + cup.side / 2 - 20,
+            height: 40,
+            child: SlideTransition(
+              key: const Key('tap-gain'),
+              position: Tween(begin: Offset.zero, end: const Offset(0, -0.6))
+                  .animate(progress),
+              child: FadeTransition(
+                opacity: opacity,
+                child: badge('+${formatNumber(gain)}', colors.primaryContainer,
+                    colors.onPrimaryContainer, 22),
+              ),
+            ),
+          ),
+        ]);
+    });
   }
 }
 
@@ -1615,19 +1688,40 @@ double _globalIncomeMult(GameSnapshot s) =>
     loadoutBuffs(s.equippedAccessories, refine: s.refineLevels).incomeMultiplier *
     (s.doubleIncomeOwned ? 2.0 : 1.0);
 
-/// Id nguồn thu ĐÁNG MUA nhất (thu nhập thêm / chi phí cao nhất) trong các mục đã
-/// mở khóa. Không phụ thuộc số tiền hiện có → chỉ đổi khi cấp thay đổi, tránh
-/// nhấp nháy gợi ý mỗi giây khi tiền tăng.
-String? _bestBuyId(GameSnapshot s) {
+/// Một cách tính chung cho nhãn giá, trạng thái nút và ngôi sao gợi ý.
+/// MAX khi thiếu Xu vẫn hiện giá của một cấp để người chơi biết cần tích bao nhiêu.
+({int count, double cost, bool affordable}) _offer(
+    GameSnapshot s, GeneratorConfig c, _BuyMode mode) {
+  final level = s.levelOf(c.id);
+  final mult = s.upgradeCostMult;
+  final count = switch (mode) {
+    _BuyMode.x1 => 1,
+    _BuyMode.x10 => 10,
+    _BuyMode.max => math.max(1, maxAffordableLevels(c, level, s.money, mult)),
+  };
+  if (level + count > Balance.maxGeneratorLevel) {
+    return (count: 0, cost: 0.0, affordable: false);
+  }
+  final cost = (count == 1 ? nextLevelCost(c, level) : bulkCost(c, level, count)) * mult;
+  return (count: count, cost: cost, affordable: s.money >= cost);
+}
+
+/// ×1 và ×10 giữ gợi ý để tích Xu. MAX ưu tiên gói mua được ngay.
+/// Hệ số thu nhập toàn cục giống nhau cho mọi nguồn nên triệt tiêu khi so sánh.
+String? _bestBuyId(GameSnapshot s, _BuyMode mode) {
   String? best;
   var bestEff = 0.0;
+  var hasAffordable = false;
   for (final c in Balance.generators) {
     if (c.stage > s.stage) continue;
-    final level = s.levelOf(c.id);
-    final eff = marginalIncomePerSecond(c, level) *
-        masteryMultiplier(s.masteryTiers, c.stage) /
-        nextLevelCost(c, level);
-    if (eff > bestEff) {
+    final offer = _offer(s, c, mode);
+    if (offer.count == 0) continue;
+    final preferred = mode == _BuyMode.max && offer.affordable;
+    if (hasAffordable && !preferred) continue;
+    final eff = bulkIncomeGain(c, s.levelOf(c.id), offer.count) *
+        masteryMultiplier(s.masteryTiers, c.stage) / offer.cost;
+    if ((preferred && !hasAffordable) || eff > bestEff) {
+      hasAffordable = preferred;
       bestEff = eff;
       best = c.id;
     }
@@ -1646,7 +1740,10 @@ class _Shop extends ConsumerWidget {
     // Hệ số toàn cục + gợi ý "đáng mua nhất": đổi hiếm nên rebuild shop hiếm.
     final globalMult =
         ref.watch(gameControllerProvider.select(_globalIncomeMult));
-    final bestBuyId = ref.watch(gameControllerProvider.select(_bestBuyId));
+    final mode = ref.watch(_buyModeProvider);
+    final bestBuyId = ref.watch(
+      gameControllerProvider.select((s) => _bestBuyId(s, mode)),
+    );
     // Auto-buy là mục ĐẦU danh sách (cuộn cùng list) thay vì một hàng cố định —
     // chỉ dùng thỉnh thoảng, không đáng chiếm ~48dp cố định của khung shop.
     final hasAutoBuy = ref.watch(
@@ -1658,9 +1755,6 @@ class _Shop extends ConsumerWidget {
     ];
 
     return Material(
-      // Bóng khung shop: elevation 8 là blur lớn trên cả bề ngang màn, vẽ lại mỗi
-      // khung — hạ xuống 3 (đo trên Android thật: bóng đổ là phần tốn nhất khi chạm).
-      elevation: 3,
       child: SafeArea(
         top: false,
         child: Column(
@@ -1855,7 +1949,7 @@ class _QuestBar extends ConsumerWidget {
               borderRadius: BorderRadius.circular(3),
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: ratio),
-                duration: _reduceMotion
+                duration: !DecorativeMotion.allowedOf(context) || _reduceMotion
                     ? Duration.zero
                     : const Duration(milliseconds: 400),
                 curve: Curves.easeOut,
@@ -2128,6 +2222,7 @@ class _CollectionChip extends ConsumerWidget {
           fit: StackFit.passthrough,
           children: [
             ClayChip(
+              subtle: true,
               // 3 nút rộng đều nhau; chữ co vừa (FittedBox) thay vì cắt "…".
               child: Center(
                 child: FittedBox(
@@ -2235,6 +2330,7 @@ class _CommunityChip extends ConsumerWidget {
         fit: StackFit.passthrough,
         children: [
           ClayChip(
+            subtle: true,
             child: Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -2290,6 +2386,7 @@ class _DailyQuestsChip extends ConsumerWidget {
         fit: StackFit.passthrough,
         children: [
           ClayChip(
+            subtle: true,
             child: Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -2377,11 +2474,17 @@ class _ShopTile extends ConsumerWidget {
   final GeneratorConfig config;
 
   /// Khung quanh nút mua: nút của nguồn thu ĐẦU TIÊN mang khoá cho hướng dẫn lần
-  /// đầu đo vị trí; nút "đáng mua nhất" mà đủ tiền thì nhấp nháy nhẹ (đầu tư có
-  /// ích nhất đang chờ bạn). _Pulse tự tắt khi bật giảm chuyển động.
+  /// đầu đo vị trí. Chỉ nhún một lần khi chuyển từ thiếu sang đủ Xu.
   Widget _buyButtonFrame(Widget button, {required bool canAfford}) {
     var w = button;
-    if (isBest && canAfford) w = _Pulse(child: w);
+    if (isBest) {
+      w = PulseOnIncrease(
+        key: const Key('best-buy-pulse'),
+        value: canAfford ? 1 : 0,
+        peak: 1.08,
+        child: w,
+      );
+    }
     if (config.id == Balance.generators.first.id) {
       w = KeyedSubtree(key: ftueBuyKey, child: w);
     }
@@ -2399,32 +2502,15 @@ class _ShopTile extends ConsumerWidget {
     final level = ref.watch(
       gameControllerProvider.select((s) => s.levelOf(config.id)),
     );
-    final costMult =
-        ref.watch(gameControllerProvider.select((s) => s.upgradeCostMult));
     final mode = ref.watch(_buyModeProvider);
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    // KHÔNG watch `money` thô: money đổi MỖI lần chạm cốc (~25 lần/giây) nên mọi
-    // ô shop (đến 18+, mỗi ô có bóng đổ/thanh mốc/nút) bị dựng + vẽ lại mỗi lần —
-    // đo trên Android thật: build 12ms + raster 29ms/khung, rớt 84% khung khi chạm.
-    // Chỉ watch KẾT QUẢ phụ thuộc tiền: (số cấp sẽ mua, có đủ tiền không) — record
-    // so sánh theo giá trị nên ô chỉ dựng lại khi kết quả thật sự đổi.
-    //
-    // Số cấp theo chế độ; "MAX" = nhiều nhất mua nổi (tối thiểu 1 để nút vẫn hiện
-    // giá, disable nếu không đủ cho 1 cấp).
-    final (count, canAfford) = ref.watch(gameControllerProvider.select((s) {
-      final lv = s.levelOf(config.id);
-      final cm = s.upgradeCostMult;
-      final n = switch (mode) {
-        _BuyMode.x1 => 1,
-        _BuyMode.x10 => 10,
-        _BuyMode.max =>
-          math.max(1, maxAffordableLevels(config, lv, s.money, cm)),
-      };
-      return (n, s.money >= bulkCost(config, lv, n) * cm);
-    }));
-    final cost = bulkCost(config, level, count) * costMult;
+    // Chỉ dựng lại khi gói hoặc khả năng mua đổi, không theo từng lần tăng Xu.
+    final offer = ref.watch(gameControllerProvider.select((s) => _offer(s, config, mode)));
+    final count = offer.count;
+    final cost = offer.cost;
+    final canAfford = offer.affordable;
     // Bí quyết của giai đoạn nguồn này (double → select so sánh theo giá trị, không dựng lại thừa).
     final mastery = ref.watch(gameControllerProvider
         .select((s) => masteryMultiplier(s.masteryTiers, config.stage)));
@@ -2432,6 +2518,7 @@ class _ShopTile extends ConsumerWidget {
     final countLabel = count > 1 ? ' ×$count' : '';
 
     final card = ClayCard(
+        flatShadow: true,
         radius: 18,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
@@ -2476,7 +2563,7 @@ class _ShopTile extends ConsumerWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      gain > 0
+                      count == 0 ? '—' : gain > 0
                           ? l10n.incomePerSecond(formatNumber(gain))
                           : l10n.generatorSubtitle(
                               formatNumber(config.incomePerLevelPerSecond)),
@@ -2501,6 +2588,8 @@ class _ShopTile extends ConsumerWidget {
               maxFraction: 0.4,
               child: _buyButtonFrame(
                 FilledButton(
+                key: ValueKey('buy-${config.id}'),
+                style: FilledButton.styleFrom(elevation: 0),
                 onPressed: canAfford
                     ? () {
                         final ctrl =
@@ -2527,7 +2616,9 @@ class _ShopTile extends ConsumerWidget {
                     : null,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text('${l10n.buyButton(formatNumber(cost))}$countLabel'),
+                  child: Text(count == 0
+                      ? (level == Balance.maxGeneratorLevel ? l10n.buyModeMax : '×10 > ${l10n.buyModeMax}')
+                      : '${l10n.buyButton(formatNumber(cost))}$countLabel'),
                 ),
               ),
                 canAfford: canAfford,
@@ -2631,7 +2722,7 @@ class _MilestoneBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: progress),
-              duration: _reduceMotion
+              duration: !DecorativeMotion.allowedOf(context) || _reduceMotion
                   ? Duration.zero
                   : const Duration(milliseconds: 400),
               curve: Curves.easeOut,
@@ -2796,9 +2887,13 @@ class _PulseState extends State<_Pulse>
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
 
   @override
-  void initState() {
-    super.initState();
-    if (!_reduceMotion) _controller.repeat(reverse: true);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (DecorativeMotion.allowedOf(context) && !_reduceMotion) {
+      if (!_controller.isAnimating) _controller.repeat(reverse: true);
+    } else {
+      _controller.reset();
+    }
   }
 
   @override
@@ -2876,6 +2971,7 @@ class _VipCustomer extends ConsumerWidget {
     final visible =
         ref.watch(gameControllerProvider.select((s) => s.vipVisible));
     if (!visible) return const SizedBox.shrink();
+    final animate = DecorativeMotion.allowedOf(context) && !reduceMotion;
 
     return Positioned(
       left: 24,
@@ -2901,10 +2997,10 @@ class _VipCustomer extends ConsumerWidget {
         },
         // Xe lao vào từ trái (một lần), rồi nhịp thở + quầng vàng.
         child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: reduceMotion ? 1.0 : 0.0, end: 1.0),
+          tween: Tween(begin: animate ? 0.0 : 1.0, end: 1.0),
           duration: const Duration(milliseconds: 700),
           curve: Curves.easeOutBack,
-          builder: (_, v, child) => Transform.translate(
+          builder: (_, v, child) => !animate ? child! : Transform.translate(
             offset: Offset(-160 * (1 - v), 0),
             child: Opacity(opacity: v.clamp(0.0, 1.0), child: child),
           ),

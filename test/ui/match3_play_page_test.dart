@@ -122,12 +122,90 @@ void main() {
     c.dispose();
   });
 
+  for (final cascade in [false, true]) {
+    testWidgets('nước cuối: ghi sao ngay, đợi rơi xong mới hiện kết quả (liên hoàn=$cascade)', (tester) async {
+      final base = Balance.m3TargetBase;
+      Balance.m3TargetBase = 1;
+      addTearDown(() => Balance.m3TargetBase = base);
+      final c = await pumpPage(tester);
+      // Tìm nước thật theo seed màn 1, không giả lập callback kết thúc.
+      final seq = const Match3Level(1).seq();
+      final move = [
+        for (var i = 0; i < m3Cells; i++)
+          for (var dir = 0; dir < 2; dir++) (i, dir),
+      ].firstWhere((m) {
+        final board = Match3Board.initial(seq, specials: true);
+        final result = board.trySwap(m.$1, m.$2);
+        return result.valid && (result.frames.length >= 5) == cascade;
+      });
+      expect(c.read(match3ControllerProvider.notifier).swap(move.$1, move.$2), isTrue);
+      final steps = (c.read(match3ControllerProvider).frames.length - 1) ~/ 2;
+      expect(steps > 1, cascade);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(c.read(gameControllerProvider).m3Stars.first, 3);
+      expect(find.byType(AlertDialog), findsNothing);
+      await tester.pump(const Duration(milliseconds: 150));
+      for (var i = 0; i < steps; i++) {
+        await tester.pump(const Duration(milliseconds: 170));
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.pump(const Duration(milliseconds: 210));
+        expect(find.byType(AlertDialog), findsNothing);
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Qua màn!'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      c.dispose();
+    });
+  }
+
+  testWidgets('đổi hướng khi đang rơi vẫn hiện đúng một bảng kết quả', (tester) async {
+    final c = await pumpPage(tester);
+    playOne(c);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.binding.setSurfaceSize(const Size(900, 420));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('Chơi lại'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(c.read(match3ControllerProvider).moveId, 0);
+    await tester.pumpWidget(const SizedBox());
+    c.dispose();
+  });
+
+  testWidgets('mở lại ván dở giữ nguyên bàn và không hiện kết quả cũ', (tester) async {
+    final base = Balance.m3TargetBase;
+    Balance.m3TargetBase = 1e9;
+    Balance.m3Moves = 20;
+    addTearDown(() => Balance.m3TargetBase = base);
+    final c = await pumpPage(tester);
+    final host = tester.widget<UncontrolledProviderScope>(find.byType(UncontrolledProviderScope).first);
+    playOne(c);
+    await tester.pump();
+    final before = c.read(match3ControllerProvider);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(host);
+    await tester.pumpAndSettle();
+    expect(c.read(match3ControllerProvider), same(before));
+    expect(find.byType(AlertDialog), findsNothing);
+    playOne(c);
+    await tester.pump();
+    expect(c.read(match3ControllerProvider).moveId, 2);
+    await tester.pumpWidget(const SizedBox());
+    c.dispose();
+  });
+
   testWidgets('hết nước → hiện bảng kết quả kèm nút xem QC thêm nước',
       (tester) async {
     final c = await pumpPage(tester);
     playOne(c);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
     expect(find.text('Chưa đạt mục tiêu'), findsOneWidget);
     expect(find.text('Xem QC: +${Balance.m3AdExtraMoves} nước'), findsOneWidget);
@@ -142,11 +220,12 @@ void main() {
     playOne(c);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
     final before = c.read(match3ControllerProvider);
     await tester.tap(find.text('Xem QC: +${Balance.m3AdExtraMoves} nước'));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
 
     final after = c.read(match3ControllerProvider);
     expect(after.movesLeft, Balance.m3AdExtraMoves);
@@ -174,6 +253,7 @@ void main() {
     playOne(c);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
     expect(find.text('Đạt mục tiêu!'), findsOneWidget);
     expect(c.read(match3ControllerProvider).movesLeft, greaterThan(0),
@@ -210,6 +290,7 @@ void main() {
     playOne(c);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Chơi nốt'));
     await tester.pumpAndSettle();
 
@@ -245,6 +326,7 @@ void main() {
     playOne(c);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     expect(find.text('Đạt mục tiêu!'), findsOneWidget);
     await tester.tap(find.text('Chơi nốt'));
     await tester.pumpAndSettle();
@@ -261,6 +343,7 @@ void main() {
     }
     expect(c.read(match3ControllerProvider).stars, greaterThanOrEqualTo(3));
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
     expect(c.read(match3ControllerProvider).movesLeft, greaterThan(0),
         reason: 'hỏi khi còn nước, không đợi hết nước');
@@ -269,6 +352,26 @@ void main() {
     expect(find.text('Màn sau'), findsOneWidget);
     expect(find.text('Chơi nốt'), findsNothing, reason: 'hết sao để săn');
 
+    await tester.pumpWidget(const SizedBox());
+    c.dispose();
+  });
+
+  testWidgets('Chơi nốt rồi Chơi lại phải bắt đầu ván mới, không mở lại kết quả', (tester) async {
+    final base = Balance.m3TargetBase;
+    Balance.m3TargetBase = firstMoveScore().toDouble();
+    Balance.m3Moves = 2;
+    addTearDown(() => Balance.m3TargetBase = base);
+    final c = await pumpPage(tester);
+    for (final action in ['Chơi nốt', 'Chơi lại']) {
+      playOne(c);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+    }
+    expect(c.read(match3ControllerProvider).moveId, 0);
+    expect(find.byType(AlertDialog), findsNothing);
     await tester.pumpWidget(const SizedBox());
     c.dispose();
   });
@@ -284,6 +387,7 @@ void main() {
     playOne(c);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
     expect(find.text('Màn sau'), findsOneWidget);
 
@@ -312,6 +416,7 @@ void main() {
     playOne(c);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
     expect(find.text('Màn sau'), findsNothing);
     expect(find.text('Tạm nghỉ'), findsOneWidget);
@@ -332,6 +437,7 @@ void main() {
     playOne(c);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     final adButton = find.text('Xem QC: +${Balance.m3AdExtraMoves} nước');
 
     for (var round = 1; round <= 3; round++) {
@@ -348,6 +454,7 @@ void main() {
         await tester.pump();
       }
       await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
     }
     expect(find.text('Chưa đạt mục tiêu'), findsOneWidget);
     expect(adButton, findsOneWidget);

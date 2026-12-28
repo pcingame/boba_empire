@@ -19,10 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 int _seedFirstWalkHasTip({required bool want}) {
   for (var seed = 1; seed < 200; seed++) {
     final r = Random(seed);
-    final s = WalkerScript(r, EffectsQuality.high);
-    while (!s.walking) {
-      s.step(0.1);
-    }
+    WalkerScript(r).advance();
     if ((r.nextDouble() < 0.7) == want) return seed;
   }
   throw StateError('không tìm được seed');
@@ -102,6 +99,25 @@ void main() {
     await teardown(tester);
   });
 
+  testWidgets('bấm được bong bóng boa khi combo và số cộng đang hiện', (tester) async {
+    final c = await pumpHome(tester, _seedFirstWalkHasTip(want: true));
+    await run(tester, 6);
+    final cup = find.byKey(const Key('tap-circle'));
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(cup);
+      await tester.pump();
+    }
+    expect(find.text('COMBO ×2'), findsOneWidget);
+    expect(find.byKey(const Key('tap-gain')), findsOneWidget);
+    final before = c.read(gameControllerProvider).money;
+    await tester.tap(find.byKey(const Key('walker-tip')));
+    await tester.pump();
+    expect(c.read(gameControllerProvider).money - before, Balance.walkerTipFloorTaps);
+    expect(find.byKey(const Key('walker-tip')), findsNothing);
+    await run(tester, 10);
+    await teardown(tester);
+  });
+
   testWidgets('đang hồi: khách lượt sau không có bong bóng; hết hồi: lại có thể có', (tester) async {
     final c = await pumpHome(tester, _seedFirstWalkHasTip(want: true));
     await run(tester, 6);
@@ -128,18 +144,39 @@ void main() {
     await teardown(tester);
   });
 
-  testWidgets('lượt không có boa (30%): không có bong bóng dù hết hồi; mức Tắt: không khách', (tester) async {
+  testWidgets('lượt không có boa (30%): không có bong bóng dù hết hồi', (tester) async {
     final c = await pumpHome(tester, _seedFirstWalkHasTip(want: false));
     await run(tester, 6);
     expect(find.byKey(const Key('walker-tip')), findsNothing);
     expect(c.read(gameControllerProvider).money, 0);
     await run(tester, 10);
     await teardown(tester);
+  });
 
+  testWidgets('mức Tắt: nhận boa tĩnh đúng một lần, đổi mức không đặt lại hồi chiêu', (tester) async {
     await fx.setPref(EffectsPref.off);
-    await pumpHome(tester, _seedFirstWalkHasTip(want: true));
-    await run(tester, 8);
-    expect(find.byKey(const Key('walker-tip')), findsNothing);
+    final c = await pumpHome(tester, _seedFirstWalkHasTip(want: true));
+    await run(tester, 6);
+    final bubble = find.byKey(const Key('walker-tip'));
+    expect(bubble, findsOneWidget);
+    final pos = tester.getCenter(bubble);
+    await run(tester, 1);
+    expect(tester.getCenter(bubble), pos);
+    await tester.tap(bubble);
+    await tester.tap(bubble);
+    await tester.pump();
+    final game = c.read(gameControllerProvider.notifier);
+    expect(c.read(gameControllerProvider).money, Balance.walkerTipFloorTaps);
+    expect(game.walkerTipReady, isFalse);
+    await fx.setPref(EffectsPref.high);
+    await tester.pump();
+    await fx.setPref(EffectsPref.off);
+    await tester.pump();
+    expect(bubble, findsNothing);
+    now = Balance.walkerTipCooldownMs - 1;
+    expect(game.walkerTipReady, isFalse);
+    now++;
+    expect(game.walkerTipReady, isTrue);
     await teardown(tester);
   });
 }

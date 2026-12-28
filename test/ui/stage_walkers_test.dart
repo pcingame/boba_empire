@@ -17,40 +17,27 @@ void main() {
   final fx = EffectsController.instance;
 
   group('WalkerScript', () {
-    test('lượt đầu tới sớm (≤5s); đi 6.5–9s; tiến độ 0→1; xong thì chờ', () {
-      final s = WalkerScript(Random(1), EffectsQuality.high);
-      var t = 0.0;
-      while (!s.walking && t < 10) {
-        s.step(0.1);
-        t += 0.1;
+    test('lượt đầu sau 2–5s, mỗi khách ở 6.5–9s rồi chờ 12–26s', () {
+      final s = WalkerScript(Random(1));
+      expect(s.duration.inMilliseconds, inInclusiveRange(2000, 5000));
+      for (var i = 0; i < 100; i++) {
+        s.advance();
+        expect(s.walking, isTrue);
+        expect(s.duration.inMilliseconds, inInclusiveRange(6500, 9000));
+        s.advance();
+        expect(s.walking, isFalse);
+        expect(s.duration.inMilliseconds, inInclusiveRange(12000, 26000));
       }
-      expect(t, lessThanOrEqualTo(5.1));
-      expect(s.progress, 0);
-      var walked = 0.0;
-      var prev = 0.0;
-      var finished = false;
-      while (!finished) {
-        finished = s.step(0.1);
-        walked += 0.1;
-        if (!finished) {
-          expect(s.progress, greaterThanOrEqualTo(prev));
-          prev = s.progress;
-        }
-      }
-      expect(walked, inInclusiveRange(6.4, 9.2));
-      expect(s.walking, isFalse);
     });
 
     test('mỗi lượt: hướng ±1, bộ màu hợp lệ, cỡ 0.9..1.1', () {
-      final s = WalkerScript(Random(7), EffectsQuality.high);
+      final s = WalkerScript(Random(7));
       final dirs = <int>{};
       final pals = <int>{};
       final specs = <int>{};
       int? last;
       for (var i = 0; i < 60; i++) {
-        while (!s.walking) {
-          s.step(0.5);
-        }
+        s.advance();
         dirs.add(s.dir);
         pals.add(s.palette);
         expect(s.spec, inInclusiveRange(0, walkerSpecs.length - 1));
@@ -59,35 +46,11 @@ void main() {
         if (last != null) expect(s.spec, isNot(last), reason: 'không đi hai kiểu giống nhau liền nhau');
         last = s.spec;
         expect(s.scale, inInclusiveRange(0.9, 1.1));
-        while (s.walking) {
-          s.step(0.5);
-        }
+        s.advance();
       }
       expect(dirs, {1, -1});
       expect(pals.length, greaterThan(1)); // có đổi màu
       expect(specs.length, walkerSpecs.length); // đủ mọi kiểu khách
-    });
-
-    test('khoảng chờ giữa hai lượt: Cao < Vừa < Thấp', () {
-      double gap(EffectsQuality q) {
-        final s = WalkerScript(Random(5), q);
-        while (!s.walking) {
-          s.step(0.1);
-        }
-        while (s.walking) {
-          s.step(0.1);
-        }
-        var t = 0.0;
-        while (!s.walking) {
-          s.step(0.1);
-          t += 0.1;
-        }
-        return t;
-      }
-
-      expect(gap(EffectsQuality.high), lessThan(14.2));
-      expect(gap(EffectsQuality.medium), inInclusiveRange(11.9, 26.2));
-      expect(gap(EffectsQuality.low), greaterThan(44.9));
     });
 
     test('mọi kiểu khách: file Lottie đọc được; layer cần ẩn có thật ở gốc file', () {
@@ -160,7 +123,7 @@ void main() {
       expect(AmbientTicker.instance.running, isFalse);
     });
 
-    testWidgets('mức Tắt / giai đoạn 13+ / giảm chuyển động: không có khách, không có nhịp', (tester) async {
+    testWidgets('mức Tắt / giai đoạn 13+ / giảm chuyển động: không có Lottie, không có nhịp vẽ', (tester) async {
       await fx.setPref(EffectsPref.off);
       await tester.pumpWidget(app(StageWalkers(stage: 1, random: Random(3))));
       await run(tester, 8);
@@ -215,6 +178,110 @@ void main() {
       await run(tester, 1);
       expect(pos(), isNot(before)); // chạy lại
       await run(tester, 10);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('cùng seed, cùng thời điểm và loại cơ hội ở cả bốn mức', (tester) async {
+      List<(int, String)>? baseline;
+      for (final pref in [EffectsPref.off, EffectsPref.low, EffectsPref.medium, EffectsPref.high]) {
+        await fx.setPref(pref);
+        final events = <(int, String)>[];
+        final start = tester.binding.clock.now();
+        int ms() => tester.binding.clock.now().difference(start).inMilliseconds;
+        await tester.pumpWidget(app(StageWalkers(
+          stage: 1,
+          random: Random(7),
+          canTip: () { events.add((ms(), 'visit')); return true; },
+          canOrder: () { events.add((ms(), 'no-tip')); return true; },
+        )));
+        var last = '';
+        for (var i = 0; i < 240; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+          final kind = find.byKey(const Key('walker-tip')).evaluate().isNotEmpty
+              ? 'tip' : find.byKey(const Key('walker-order')).evaluate().isNotEmpty ? 'order' : '';
+          if (kind != last) events.add((ms(), kind));
+          last = kind;
+        }
+        expect(events.where((e) => e.$2 == 'visit').length, greaterThanOrEqualTo(4));
+        expect(events.any((e) => e.$2 == 'tip'), isTrue);
+        baseline ??= events;
+        expect(events, baseline, reason: pref.name);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('gọi món: đổi mức giữa lượt và giảm chuyển động không mất hoặc nhân đôi đơn', (tester) async {
+      var orders = 0;
+      var visits = 0;
+      final seed = List.generate(100, (i) => i).firstWhere((seed) {
+        final random = Random(seed);
+        WalkerScript(random).advance();
+        return random.nextDouble() < 0.4;
+      });
+      await tester.pumpWidget(app(StageWalkers(
+        stage: 1, random: Random(seed),
+        canOrder: () { visits++; return true; }, onOrder: () => orders++,
+      )));
+      await tester.pump(const Duration(seconds: 6));
+      final order = find.byKey(const Key('walker-order'));
+      expect(order, findsOneWidget);
+      for (final pref in [EffectsPref.low, EffectsPref.off, EffectsPref.high]) {
+        await fx.setPref(pref);
+        await tester.pump();
+        expect(order, findsOneWidget);
+        expect(AmbientTicker.instance.running, pref == EffectsPref.high);
+      }
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await tester.pump();
+      expect(find.byType(Lottie), findsNothing);
+      expect(AmbientTicker.instance.running, isFalse);
+      await tester.tap(order);
+      await tester.tap(order);
+      await tester.pump();
+      expect(orders, 1);
+      expect(visits, 1);
+      expect(order, findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('lượt tĩnh tạm dừng khi ra nền và dưới hộp thoại, hết hạn sau thời gian còn lại', (tester) async {
+      await fx.setPref(EffectsPref.off);
+      final key = GlobalKey<NavigatorState>();
+      final seed = List.generate(100, (i) => i).firstWhere((seed) {
+        final random = Random(seed);
+        WalkerScript(random).advance();
+        return random.nextDouble() < 0.7;
+      });
+      final schedule = WalkerScript(Random(seed));
+      final firstWait = schedule.duration;
+      schedule.advance();
+      var visits = 0;
+      await tester.pumpWidget(app(StageWalkers(
+        stage: 1, random: Random(seed),
+        canTip: () { visits++; return true; },
+      ), key: key));
+      await tester.pump(firstWait + const Duration(seconds: 1));
+      final tip = find.byKey(const Key('walker-tip'));
+      expect(tip, findsOneWidget);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(minutes: 1));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(tip, findsOneWidget);
+      showDialog<void>(context: key.currentContext!, builder: (_) => const AlertDialog(title: Text('x')));
+      await tester.pump();
+      await tester.pump(const Duration(minutes: 1));
+      key.currentState!.pop();
+      await tester.pump();
+      expect(visits, 1);
+      expect(tip, findsOneWidget);
+      await tester.pump(schedule.duration - const Duration(milliseconds: 1100));
+      expect(tip, findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(tip, findsNothing);
+      expect(visits, 1);
+      expect(AmbientTicker.instance.running, isFalse);
       await tester.pumpWidget(const SizedBox());
     });
 

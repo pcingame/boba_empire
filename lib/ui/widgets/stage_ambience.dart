@@ -115,24 +115,24 @@ class _StageAmbienceState extends State<StageAmbience> {
   final _time = ValueNotifier<double>(0);
   VoidCallback? _unsub;
   bool _covered = false;
+  bool _disabled = false;
 
   @override
   void initState() {
     super.initState();
     EffectsController.instance.quality.addListener(_onQuality);
-    _sync();
   }
 
   void _onQuality() {
     if (mounted) setState(_sync);
   }
 
-  bool get _active => !reduceMotion && EffectsController.instance.quality.value.particleBudget > 0;
+  bool get _active => !_disabled && !reduceMotion && EffectsController.instance.quality.value.particleBudget > 0;
 
   void _sync() {
-    if (_active) {
+    if (_active && !_covered) {
       _unsub ??= AmbientTicker.instance.subscribe((dt) {
-        if (!_covered) _time.value += dt;
+        _time.value += dt;
       });
     } else {
       _unsub?.call();
@@ -145,6 +145,8 @@ class _StageAmbienceState extends State<StageAmbience> {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
     _covered = route != null && !route.isCurrent;
+    _disabled = MediaQuery.disableAnimationsOf(context);
+    _sync();
   }
 
   @override

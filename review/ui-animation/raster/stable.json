@@ -1,0 +1,32 @@
+{
+  "refreshHz": 60.000003814697266,
+  "idle": {
+    "frames": 1809,
+    "buildP95ms": 4.509,
+    "rasterP95ms": 8.705,
+    "overBudget": 3,
+    "rssMiB": 308.60546875
+  },
+  "tap": {
+    "frames": 1686,
+    "buildP95ms": 5.1,
+    "rasterP95ms": 12.708,
+    "overBudget": 7,
+    "rssMiB": 329.21875
+  },
+  "taps": 456,
+  "dialog": {
+    "frames": 1805,
+    "buildP95ms": 2.26,
+    "rasterP95ms": 8.662,
+    "overBudget": 1,
+    "rssMiB": 330.7578125
+  },
+  "stage": {
+    "frames": 130,
+    "buildP95ms": 6.619,
+    "rasterP95ms": 19.056,
+    "overBudget": 12,
+    "rssMiB": 335.25
+  }
+}

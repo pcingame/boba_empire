@@ -8,12 +8,14 @@ class ClayCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(12),
     this.radius = 20,
+    this.flatShadow = false,
     this.color,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
+  final bool flatShadow;
   final Color? color;
 
   @override
@@ -32,8 +34,8 @@ class ClayCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: dark ? 0.35 : 0.12),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
+            blurRadius: flatShadow ? 0 : 10,
+            offset: Offset(0, flatShadow ? 2 : 5),
           ),
         ],
       ),
@@ -94,11 +96,13 @@ class ClayChip extends StatelessWidget {
     super.key,
     required this.child,
     this.color,
+    this.subtle = false,
     this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
   });
 
   final Widget child;
   final Color? color;
+  final bool subtle;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -107,13 +111,13 @@ class ClayChip extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? theme.colorScheme.surface.withValues(alpha: 0.9),
+        color: color ?? theme.colorScheme.surface.withValues(alpha: subtle ? 0.62 : 0.9),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: subtle ? 0.06 : 0.12),
+            blurRadius: subtle ? 0 : 8,
+            offset: Offset(0, subtle ? 1 : 3),
           ),
         ],
       ),

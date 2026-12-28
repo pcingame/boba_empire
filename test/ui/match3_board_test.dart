@@ -125,6 +125,59 @@ void main() {
     expect(calls, 2);
   });
 
+  testWidgets('bàn trong Đấu Trường vẫn cuộn dọc được', (tester) async {
+    final log = <(int, int)>[];
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(_host(const Locale('vi'), SizedBox(
+      height: 350,
+      child: SingleChildScrollView(
+        controller: scroll,
+        child: Column(children: [
+          Match3Panel(view: _view(), onSwap: (c, d) => _rec(log, c, d)),
+          const SizedBox(height: 600),
+        ]),
+      ),
+    )));
+    await tester.timedDrag(_tile(34), const Offset(0, -100), const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(log, isEmpty);
+    expect(scroll.offset, greaterThan(0));
+  });
+
+  for (final width in [320.0, 393.0, 560.0]) {
+    testWidgets('chơi đơn ${width}dp: nửa ô, một ô, chéo và chạm chọn', (tester) async {
+      await tester.binding.setSurfaceSize(Size(width, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final swaps = <(int, int)>[];
+      await tester.pumpWidget(_host(const Locale('vi'), Match3Panel(
+        view: _view(), shortSwipes: true,
+        onSwap: (c, d) => _rec(swaps, c, d),
+      )));
+      final side = tester.getSize(_tile(10)).width;
+      Future<void> drag(Offset cells) async {
+        final gesture = await tester.startGesture(tester.getCenter(_tile(10)));
+        for (var step = 0; step < 10; step++) {
+          await gesture.moveBy(cells * (side / 10));
+          await tester.pump(const Duration(milliseconds: 10));
+        }
+        await gesture.up();
+        await tester.pump();
+      }
+      await drag(const Offset(0.5, 0));
+      expect(swaps, [(10, 0)]);
+      await drag(const Offset(0, 1));
+      expect(swaps, [(10, 0), (10, 1)]);
+      await drag(const Offset(0.6, 0.6));
+      expect(swaps, hasLength(2));
+      await tester.tap(_tile(11));
+      await tester.pump();
+      await tester.tap(_tile(12));
+      await tester.pump();
+      expect(swaps, [(10, 0), (10, 1), (11, 0)]);
+    });
+  }
+
   testWidgets('vuốt sang ô kề gọi onSwap', (tester) async {
     final swaps = <(int, int)>[];
     await tester.pumpWidget(_host(const Locale('vi'),

@@ -20,6 +20,7 @@ class IdleMascot extends StatefulWidget {
     required this.emoji,
     this.size = 72,
     this.animate = true,
+    this.pauseWhile,
   });
 
   final String asset;
@@ -28,6 +29,10 @@ class IdleMascot extends StatefulWidget {
 
   /// false (test / người dùng bật "giảm chuyển động"): đứng yên ở khung đầu.
   final bool animate;
+
+  /// Giữ khung hiện tại trong lúc cha co giãn. Bộ đệm raster của Lottie
+  /// dùng kích thước sau biến đổi, cập nhật khi đó sẽ tạo ảnh ở mỗi cỡ.
+  final Animation<double>? pauseWhile;
 
   @override
   State<IdleMascot> createState() => _IdleMascotState();
@@ -67,14 +72,20 @@ class _IdleMascotState extends State<IdleMascot>
   void didUpdateWidget(IdleMascot old) {
     super.didUpdateWidget(old);
     if (widget.animate != old.animate) {
-      widget.animate ? _start() : _stop();
+      if (widget.animate) {
+        _start();
+      } else {
+        _stop();
+        _t = 0;
+        _c.reset();
+      }
     }
   }
 
   void _start() {
     // Nhịp chung (30Hz; 15Hz ở mức Thấp; không tick khi mức Tắt hoặc app ra nền).
     _unsub ??= AmbientTicker.instance.subscribe((dt) {
-      if (_covered) return; // không đổi giá trị → không lên lịch khung nào
+      if (_covered || widget.pauseWhile?.isAnimating == true) return; // không đổi giá trị → không lên lịch khung nào
       _t += dt;
       _c.value = (_t % _loopSeconds) / _loopSeconds;
     });

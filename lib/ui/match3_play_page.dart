@@ -4,6 +4,8 @@
 /// bàn cờ thứ hai trong app.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,6 +37,7 @@ class Match3PlayPage extends ConsumerStatefulWidget {
 
 class _Match3PlayPageState extends ConsumerState<Match3PlayPage> {
   bool _resultShown = false;
+  Completer<void>? _waitingForBoard;
   bool _continuedWithAd = false;
   bool _goingNext = false;
 
@@ -55,14 +58,21 @@ class _Match3PlayPageState extends ConsumerState<Match3PlayPage> {
   @override
   void initState() {
     super.initState();
-    // Sau frame đầu: provider autoDispose mới thực sự có mặt để nạp màn.
+    // Sau khung đầu, kiểm tra ván đang lưu trước khi nạp lại.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final c = ref.read(match3ControllerProvider.notifier);
       if (!c.canResume(widget.level)) {
         c.load(widget.level);
       }
       setState(() => _ready = true);
     });
+  }
+
+  @override
+  void dispose() {
+    _waitingForBoard?.complete();
+    super.dispose();
   }
 
   @override
@@ -77,19 +87,32 @@ class _Match3PlayPageState extends ConsumerState<Match3PlayPage> {
     // chỉ tốn thời gian (chọn Màn sau / Tạm nghỉ).
     final ended =
         play.finished || play.stars >= 3 || (play.goalReached && !_keepPlaying);
-    if (_ready && ended && !_resultShown && play.level.id == widget.level.id) {
+    if (_ready && ended && !_resultShown && !_leaving && play.level.id == widget.level.id) {
       _resultShown = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _showResult(play));
+      final settled = Completer<void>();
+      _waitingForBoard = settled;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showResult(play, settled.future);
+      });
     }
 
+    final waiting = _waitingForBoard;
     final board = Match3Panel(
+      shortSwipes: true,
       view: Match3View(
         cells: play.cells,
         frames: play.frames,
         moveId: play.moveId,
-        finished: play.finished,
+        finished: ended,
       ),
       onSwap: controller.swap,
+      onSettled: waiting == null || ModalRoute.isCurrentOf(context) == false
+          ? null
+          : (moveId) {
+              if (moveId != play.moveId || waiting.isCompleted) return;
+              _waitingForBoard = null;
+              waiting.complete();
+            },
     );
 
     // Ván đang dở (đã đi nước, chưa kết thúc) thì hỏi trước khi rời; ván đã
@@ -153,8 +176,16 @@ class _Match3PlayPageState extends ConsumerState<Match3PlayPage> {
           return PhoneWidth(
             child: Column(
               children: [
-                _Hud(play: play),
-                Expanded(child: Center(child: board)),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _Hud(play: play),
+                      const SizedBox(height: 16),
+                      Flexible(child: board),
+                    ],
+                  ),
+                ),
                 const BannerAdBox(),
               ],
             ),
@@ -164,8 +195,7 @@ class _Match3PlayPageState extends ConsumerState<Match3PlayPage> {
     );
   }
 
-  Future<void> _showResult(Match3PlayState play) async {
-    final l10n = AppLocalizations.of(context)!;
+  Future<void> _showResult(Match3PlayState play, Future<void> settled) async {
     final stars = play.stars;
     final (cash, gems) = ref
         .read(gameControllerProvider.notifier)
@@ -178,7 +208,16 @@ class _Match3PlayPageState extends ConsumerState<Match3PlayPage> {
     // (2★/3★ nằm ở 1.5x và 2x mục tiêu, dừng ngay là không bao giờ với tới).
     final canKeepPlaying = play.movesLeft > 0 && stars < 3;
 
-    if (!mounted) return;
+    // Ghi thưởng ngay cả khi người chơi rời màn giữa chuỗi rơi. Chỉ phần
+    // hiển thị đợi bàn hoàn tất, không ước lượng thời gian theo số đợt.
+    await settled;
+    if (!mounted ||
+        _leaving ||
+        ModalRoute.isCurrentOf(context) == false ||
+        !identical(ref.read(match3ControllerProvider), play)) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
     if (drop != null) playAccessoryReveal(context, drop);
     // Qua màn thì ăn mừng bằng hiệu ứng có sẵn của app (thiếu file thì tự bỏ
     // qua — xem playEffect). 3 sao mới bắn pháo hoa cho "đã".
@@ -305,7 +344,8 @@ class _Match3PlayPageState extends ConsumerState<Match3PlayPage> {
     }
     // Chơi nốt / vừa cộng nước bằng quảng cáo: chơi tiếp bàn ĐANG DỞ, KHÔNG
     // nạp lại màn.
-    if (_continuedWithAd || _keepPlaying) {
+    // Cờ Chơi nốt của lần trước không được lấn lựa chọn Chơi lại khi hết nước.
+    if (_continuedWithAd || (canKeepPlaying && _keepPlaying)) {
       _continuedWithAd = false;
       setState(() => _resultShown = false);
       return;
@@ -374,6 +414,7 @@ class _Hud extends StatelessWidget {
     final low = play.movesLeft <= 3;
 
     return Padding(
+      key: const Key('match3-hud'),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       child: ClayCard(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),

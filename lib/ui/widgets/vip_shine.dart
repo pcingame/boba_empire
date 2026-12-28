@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'ambient_ticker.dart';
+import 'decorative_motion.dart';
 import 'effects_quality.dart';
 import 'motion.dart' show reduceMotion;
 import 'reward_burst.dart';
@@ -45,12 +46,15 @@ class _VipShineState extends State<VipShine> {
   late double _t = widget.phase;
 
   @override
-  void initState() {
-    super.initState();
-    if (!reduceMotion) {
-      _unsub = AmbientTicker.instance.subscribe((dt) {
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (DecorativeMotion.allowedOf(context) && !reduceMotion) {
+      _unsub ??= AmbientTicker.instance.subscribe((dt) {
         if (mounted) setState(() => _t += dt);
       });
+    } else {
+      _unsub?.call();
+      _unsub = null;
     }
   }
 

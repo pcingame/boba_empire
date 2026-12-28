@@ -60,7 +60,8 @@ class PkOrderSession {
   final DateTime deadline;
 
   /// Nộp đơn [idx] kèm các nguyên liệu đã cho vào ly.
-  final void Function(int idx, List<Poured> poured) onServe;
+  /// Điểm do máy chủ trả về, kể cả 0. Null khi chưa xác nhận được.
+  final Future<int?> Function(int idx, List<Poured> poured) onServe;
 
   /// Các đơn đã nộp từ trước (vào lại giữa trận): bỏ qua, bắt đầu từ đơn chưa nộp đầu tiên.
   final Set<int> served;
@@ -196,7 +197,7 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
   Color _dropColor = const Color(0xFF2B1B14);
   bool _sealing = false; // đang đậy nắp + lắc ly trước khi chấm
   bool _rush = false; // "Giờ cao điểm": mỗi đơn có đồng hồ kiên nhẫn
-  bool _sheetOpen = false; // bảng đặt lượng mở ⇒ tạm dừng đồng hồ
+  ModalBottomSheetRoute<double>? _amountRoute;
 
   /// Người chơi chưa từng chạm/kéo nguyên liệu ⇒ món đầu khay nhấp nháy, cho biết chạm được (không cần kéo).
   static const _tapNudgeKey = 'recipe_order_tap_nudged';
@@ -247,7 +248,7 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
 
   void _tick() {
     // Đang có popup che màn (VD cutscene Hồi 4 vừa mở khoá) ⇒ đứng đồng hồ, khách không bỏ đi lúc người chơi đang đọc.
-    if (!mounted || _finished || _checked || _sealing || _sheetOpen || _watchingAd) return;
+    if (!mounted || _finished || _checked || _sealing || _amountRoute != null || _watchingAd) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     setState(() => _leftMs -= _tickMs);
     if (_leftMs <= 0) _grade(late: true);
@@ -266,10 +267,13 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
     final pk = widget.pk;
     if (pk != null) {
       // Hết giờ trận ⇒ đóng màn (đang mở bảng đặt lượng thì đóng luôn cả bảng).
-      _pkTimer = Timer(Duration(milliseconds: math.max(0, pk.deadline.difference(DateTime.now()).inMilliseconds)), () {
+      final remainingMs = pk.deadline.millisecondsSinceEpoch - ref.read(clockProvider)();
+      _pkTimer = Timer(Duration(milliseconds: math.max(0, remainingMs)), () {
         if (!mounted) return;
         final route = ModalRoute.of(context);
-        if (route != null) Navigator.of(context).removeRoute(route);
+        final sheet = _amountRoute;
+        if (sheet != null && sheet.isActive) sheet.navigator!.removeRoute(sheet);
+        if (route != null && route.isActive) route.navigator!.removeRoute(route);
       });
     }
   }
@@ -315,7 +319,7 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
   bool get _finished => _index >= _orders.length;
 
   Future<void> _edit(TrayItem item) async {
-    if (_checked || _sealing) return;
+    if (_checked || _sealing || _amountRoute != null) return;
     if (_nudge) {
       setState(() => _nudge = false);
       ref.read(sharedPreferencesProvider).setBool(_tapNudgeKey, true);
@@ -328,9 +332,14 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
     final ticks = full || o.guide == OrderGuide.names;
     final steps = amountSteps(item.unit);
     final right = [for (final i in o.recipe.ingredients) if (i.name == item.name) i];
-    _sheetOpen = true;
-    final r = await showModalBottomSheet<double>(
-      context: context,
+    // Giữ đúng route để hết giờ PK có thể gỡ bảng kể cả trước khung hình đầu.
+    final nav = Navigator.of(context);
+    final material = MaterialLocalizations.of(context);
+    final sheet = ModalBottomSheetRoute<double>(
+      capturedThemes: InheritedTheme.capture(from: context, to: nav.context),
+      barrierLabel: material.scrimLabel,
+      barrierOnTapHint: material.scrimOnTapHint(material.bottomSheetLabel),
+      modalBarrierColor: Theme.of(context).bottomSheetTheme.modalBarrierColor,
       isScrollControlled: true,
       builder: (_) => _AmountSheet(
         item: item,
@@ -343,7 +352,9 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
         coachStep: _coach && right.isNotEmpty ? nearestStep(item.unit, right.first.qty) : null,
       ),
     );
-    _sheetOpen = false;
+    _amountRoute = sheet;
+    final r = await nav.push(sheet);
+    _amountRoute = null;
     if (r == null || !mounted || _checked) return;
     setState(() {
       if (at >= 0) _poured.removeAt(at);
@@ -358,9 +369,35 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
     });
   }
 
+  bool _sending = false;
+  int? _serverScore;
+
+  String _pkStatus(AppLocalizations l10n) => _sending
+      ? l10n.recipeOrderSending
+      : _serverScore == null
+          ? l10n.recipeOrderUnconfirmed
+          : l10n.recipeOrderConfirmed;
+
+  Future<void> _submit(PkOrderSession pk, int index, List<Poured> poured) async {
+    _sending = true;
+    _serverScore = null;
+    final score = await pk.onServe(index, poured);
+    if (!mounted || _index != index) return;
+    setState(() {
+      _sending = false;
+      _serverScore = score;
+    });
+  }
+
   /// Bấm "Phục vụ": đậy nắp + lắc ly một nhịp (bỏ qua khi tắt hiệu ứng) rồi mới chấm.
   Future<void> _serve() async {
     if (_checked || _sealing || _poured.isEmpty) return;
+    // PK gửi ngay khi bấm. Hết giờ giữa lúc lắc ly chỉ ngắt phần trình diễn.
+    final pk = widget.pk;
+    if (pk != null) {
+      if (_pkTimer?.isActive != true || ref.read(clockProvider)() >= pk.deadline.millisecondsSinceEpoch) return;
+      unawaited(_submit(pk, _index, List.of(_poured)));
+    }
     if (!reduceMotion) {
       setState(() => _sealing = true);
       await Future<void>.delayed(const Duration(milliseconds: 950));
@@ -389,7 +426,6 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
         ));
       });
       if (grade.stars == 3) playEffect(context, AnimAssets.sparkle, size: 140, heavy: false);
-      widget.pk?.onServe(_index, List.of(_poured));
       return;
     }
     final game = ref.read(gameControllerProvider.notifier);
@@ -980,7 +1016,14 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
                   FilledButton(
                     key: const Key('order-serve'),
                     onPressed: _poured.isEmpty || _sealing ? null : _serve,
-                    child: Text(l10n.recipeOrderServe),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(!_sealing
+                          ? l10n.recipeOrderServe
+                          : widget.pk == null
+                              ? l10n.recipeOrderPreparing
+                              : _pkStatus(l10n)),
+                    ),
                   )
                 else
                   FilledButton(
@@ -1002,7 +1045,10 @@ class _RecipeOrderPageState extends ConsumerState<_RecipeOrderGame> {
     final r = s.result;
     final g = s.grade;
     final lines = <String>[
-      if (_scored) l10n.recipeDailyOrderScore(s.score),
+      if (widget.pk != null) _pkStatus(l10n),
+      if (widget.daily) l10n.recipeDailyOrderScore(s.score),
+      if (widget.pk != null && _serverScore != null)
+        l10n.recipeDailyOrderScore(_serverScore!),
       for (final it in g.items)
         switch (it.verdict) {
           ItemVerdict.missing => l10n.recipeOrderMissing(_amt(it.right!, it.unit), _labels.ingredient(it.name)),

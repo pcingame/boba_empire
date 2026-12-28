@@ -15,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   for (final locale in AppLocalizations.supportedLocales) {
-    for (final size in const [Size(320, 640), Size(640, 320)]) {
+    for (final size in const [Size(320, 640), Size(640, 320), Size(1024, 1366), Size(507, 1024)]) {
       testWidgets(
         '[${locale.languageCode}] ${size.width.toInt()}x${size.height.toInt()}: HUD không tràn',
         (tester) async {
@@ -52,6 +52,13 @@ void main() {
           await tester.pump();
           await tester.pump();
           expect(tester.takeException(), isNull);
+          final hud = tester.getRect(find.byKey(const Key('match3-hud')));
+          final board = tester.getRect(find.byKey(const Key('arena-match3-board')));
+          if (size.height > size.width) {
+            expect(board.top - hud.bottom, inInclusiveRange(16, 24));
+          } else {
+            expect(board.left, greaterThanOrEqualTo(hud.right));
+          }
           await tester.pumpWidget(const SizedBox());
           c.dispose();
         },

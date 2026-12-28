@@ -36,7 +36,9 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     // CHƠI LẠI màn đã 3 sao — đúng ca trong ảnh báo lỗi.
     await GameStorage(prefs).save(
-      GameState.newGame(nowMillis: 0)..m3Stars.addAll([3, 3, 3]),
+      GameState.newGame(nowMillis: 0)
+        ..m3HowToSeen = true
+        ..m3Stars.addAll([3, 3, 3]),
       nowMillis: 0,
     );
     final c = ProviderContainer(overrides: [
@@ -69,6 +71,7 @@ void main() {
       c.read(match3ControllerProvider.notifier).swap(mv.$1, mv.$2);
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
     }
 
     // Qua màn 1 -> "Màn sau" -> qua màn 2 -> "Màn sau" -> qua màn 3.
@@ -101,6 +104,22 @@ void main() {
         reason: 'phải về lưới màn');
     expect(find.text('Qua màn!'), findsNothing, reason: 'dialog phải biến mất');
     expect(find.text('Tạm nghỉ'), findsNothing);
+
+    // Vào lại ván đã kết thúc, thoát ngay khi hai ô đang đổi chỗ.
+    await tester.tap(find.text('1'));
+    await tester.pumpAndSettle();
+    final replay = c.read(match3ControllerProvider);
+    expect(replay.moveId, 0);
+    final move = Match3Board.fromCells(replay.cells).findMove()!;
+    expect(c.read(match3ControllerProvider.notifier).swap(move.$1, move.$2), isTrue);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(Match3JourneyPage), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     c.dispose();

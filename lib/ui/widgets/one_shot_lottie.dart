@@ -4,14 +4,7 @@ import 'package:lottie/lottie.dart';
 import 'effects_quality.dart';
 import 'motion.dart' show reduceMotion;
 
-/// Gộp bớt hiệu ứng khi bị gọi liên tục quá nhanh (chạm liên tục kiểu idle/
-/// clicker) — [playEffect] dựng MỚI 1 OverlayEntry + AnimationController +
-/// render Lottie MỖI LẦN gọi; không giới hạn thì gọi càng nhanh, hiệu ứng
-/// càng chồng lên nhau càng nhiều, tự nó gây giật khung hình (không phải do
-/// 1 hiệu ứng đơn lẻ nặng). Cùng nguyên lý với `SfxGate`
-/// (lib/audio/audio_service.dart) nhưng tách riêng — chỉ 1 chỗ cần gộp
-/// (hiệu ứng đồng xu khi chạm), không phải 1 họ nhiều loại như SfxGate với
-/// enum Sfx, nên không cần tổng quát hoá.
+/// Giãn cách các đợt Xu khi chạm nhanh. Mỗi chạm vẫn cộng tiền và combo.
 class TapEffectGate {
   TapEffectGate({required this.minGapMs});
 

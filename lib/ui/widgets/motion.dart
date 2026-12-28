@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'decorative_motion.dart';
 import 'effects_quality.dart' show effectsOff;
 import 'mascot.dart' show debugDisableMascotAnimation;
 
@@ -37,10 +38,19 @@ class _PulseOnIncreaseState extends State<PulseOnIncrease>
     duration: const Duration(milliseconds: 220),
   );
 
+  bool _allowed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _allowed = DecorativeMotion.allowedOf(context);
+    if (!_allowed) _c.reset();
+  }
+
   @override
   void didUpdateWidget(PulseOnIncrease old) {
     super.didUpdateWidget(old);
-    if (widget.value > old.value && !reduceMotion) _c.forward(from: 0);
+    if (_allowed && widget.value > old.value && !reduceMotion) _c.forward(from: 0);
   }
 
   @override
@@ -94,6 +104,12 @@ class _PulseOnMountState extends State<PulseOnMount>
     duration: const Duration(milliseconds: 420),
   );
   var _done = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!DecorativeMotion.allowedOf(context)) _c.reset();
+  }
 
   @override
   void initState() {

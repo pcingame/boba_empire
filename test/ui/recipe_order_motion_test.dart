@@ -106,6 +106,7 @@ void main() {
     await tester.tap(find.byKey(const Key('order-serve')));
     await _for(tester, 300);
     expect(find.byKey(const Key('order-feedback')), findsNothing);
+    expect(find.text('Đang pha…'), findsOneWidget);
     // Đang đậy nắp: nút phục vụ khoá, không sửa được nguyên liệu.
     expect(tester.widget<FilledButton>(find.byKey(const Key('order-serve'))).onPressed, isNull);
     await tester.tap(find.byKey(Key('order-poured-${recipe.ingredients.first.name}')), warnIfMissed: false);

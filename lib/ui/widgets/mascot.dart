@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+import 'decorative_motion.dart';
 import 'effects_quality.dart' show effectsOff;
 
 /// Test bật cờ này để tắt animation lặp (ticker lặp làm pumpAndSettle treo).
@@ -40,7 +41,8 @@ class Mascot extends StatelessWidget {
         asset,
         fit: BoxFit.contain,
         // Tắt animation lặp khi test HOẶC người dùng bật "giảm chuyển động".
-        animate: !debugDisableMascotAnimation &&
+        animate: DecorativeMotion.allowedOf(context) &&
+            !debugDisableMascotAnimation &&
             !effectsOff &&
             !WidgetsBinding
                 .instance.platformDispatcher.accessibilityFeatures

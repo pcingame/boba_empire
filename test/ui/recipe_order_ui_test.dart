@@ -1,4 +1,5 @@
 // Pha theo đơn (giao diện): vào từ màn công thức, kéo/chạm nguyên liệu, đặt lượng, phục vụ, ghi bậc, tổng kết.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -18,6 +19,7 @@ import 'package:boba_empire/state/recipe_providers.dart';
 import 'package:boba_empire/ui/collection_share_dialog.dart' show shareImageProvider;
 import 'package:boba_empire/ui/recipe_order_page.dart';
 import 'package:boba_empire/ui/widgets/chibi_customer.dart' show ChibiCustomer;
+import 'package:boba_empire/ui/widgets/mascot.dart' show debugDisableMascotAnimation;
 import 'package:boba_empire/ui/widgets/motion.dart' show PulseOnMount;
 import 'package:boba_empire/ui/widgets/order_visuals.dart';
 import 'package:flutter/foundation.dart' show Uint8List;
@@ -87,7 +89,7 @@ Future<ProviderContainer> _pump(
   await GameStorage(prefs).save(g, nowMillis: 0);
   final c = ProviderContainer(overrides: [
     sharedPreferencesProvider.overrideWithValue(prefs),
-    clockProvider.overrideWithValue(() => day * _day),
+    clockProvider.overrideWithValue(() => pk == null ? day * _day : tester.binding.clock.now().millisecondsSinceEpoch),
     recipeCatalogProvider.overrideWith((ref) async => _catalog()),
     recipeNamesProvider.overrideWith((ref) async => _names()),
     recipeRandomProvider.overrideWithValue(Random(seed)),
@@ -202,8 +204,11 @@ void main() {
     final catalog = _catalog();
     final pk = PkOrderSession(
       recipeIds: const [1, 2],
-      deadline: DateTime.now().add(const Duration(hours: 1)),
-      onServe: (idx, poured) => sent.add((idx, [for (final p in poured) p.item.name], [for (final p in poured) p.value])),
+      deadline: tester.binding.clock.now().add(const Duration(hours: 1)),
+      onServe: (idx, poured) async {
+        sent.add((idx, [for (final p in poured) p.item.name], [for (final p in poured) p.value]));
+        return idx == 0 ? 0 : null;
+      },
     );
     await _pump(tester, size: const Size(400, 900), pk: pk);
     await tester.tap(find.byKey(const Key('open-pk')));
@@ -222,6 +227,7 @@ void main() {
       }
       await tester.tap(find.byKey(const Key('order-serve')));
       await tester.pumpAndSettle();
+      expect(find.text(i == 0 ? 'Đã xác nhận' : 'Chưa xác nhận'), findsOneWidget);
       expect(sent, hasLength(i + 1));
       expect(sent.last.$1, i);
       expect(sent.last.$2.toSet(), {for (final ing in r.ingredients) ing.name});
@@ -232,13 +238,92 @@ void main() {
     await _teardown(tester);
   });
 
+  for (final remaining in [500, 1500]) {
+    testWidgets('PK Đấu Trường: gửi ngay một lần khi còn ${remaining}ms dù đang lắc ly', (tester) async {
+      final sent = <int>[];
+      final reply = Completer<int?>();
+      final pk = PkOrderSession(
+        recipeIds: const [1, 2],
+        deadline: tester.binding.clock.now().add(const Duration(seconds: 12)),
+        onServe: (idx, _) {
+          sent.add(idx);
+          return reply.future;
+        },
+      );
+      await _pump(tester, size: const Size(400, 900), pk: pk);
+      await tester.tap(find.byKey(const Key('open-pk')));
+      await tester.pumpAndSettle();
+      final ing = _catalog().recipes.firstWhere((r) => r.id == 1).ingredients.first;
+      await _pour(tester, ing.name, ing.unit, ing.qty);
+      await tester.pump(pk.deadline.difference(tester.binding.clock.now()) - Duration(milliseconds: remaining));
+
+      final old = debugDisableMascotAnimation;
+      addTearDown(() => debugDisableMascotAnimation = old);
+      debugDisableMascotAnimation = false;
+      final serve = find.byKey(const Key('order-serve'));
+      await tester.tap(serve);
+      await tester.tap(serve); // lần hai trước khi nút kịp dựng lại
+      await tester.pump();
+      expect(sent, [0]);
+      expect(tester.widget<FilledButton>(serve).onPressed, isNull);
+      expect(find.text('Đang gửi…'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(find.byType(RecipeOrderPage), remaining < 750 ? findsNothing : findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 300));
+      reply.complete(73);
+      await tester.pump();
+      await tester.pump();
+      if (remaining == 1500) {
+        expect(find.text('Đã xác nhận'), findsOneWidget);
+        expect(find.textContaining('73'), findsWidgets);
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(sent, [0]);
+      expect(find.byKey(const Key('open-pk')), findsOneWidget);
+      await _teardown(tester);
+    });
+  }
+
+  testWidgets('PK Đấu Trường: hết giờ khi giữ rót đóng đúng bảng lượng và màn pha', (tester) async {
+    final sent = <int>[];
+    final pk = PkOrderSession(
+      recipeIds: const [1, 2],
+      deadline: tester.binding.clock.now().add(const Duration(seconds: 5)),
+      onServe: (idx, _) async {
+        sent.add(idx);
+        return 0;
+      },
+    );
+    await _pump(tester, size: const Size(400, 900), pk: pk);
+    await tester.tap(find.byKey(const Key('open-pk')));
+    await tester.pumpAndSettle();
+    final ing = _catalog().recipes.firstWhere((r) => r.id == 1).ingredients.first;
+    final chip = find.byKey(Key('order-tray-${ing.name}'));
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    final hold = await tester.startGesture(tester.getCenter(find.byKey(const Key('order-hold'))));
+    await tester.pump(const Duration(seconds: 6));
+    await hold.up();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('order-amount')), findsNothing);
+    expect(find.byType(RecipeOrderPage), findsNothing);
+    expect(find.byKey(const Key('open-pk')).hitTestable(), findsOneWidget);
+    expect(sent, isEmpty);
+    await _teardown(tester);
+  });
+
   testWidgets('PK Đấu Trường: bỏ qua đơn đã nộp; hết giờ thì tự đóng', (tester) async {
     final sent = <int>[];
     final pk = PkOrderSession(
       recipeIds: const [1, 2, 3],
-      deadline: DateTime.now().add(const Duration(milliseconds: 600)),
+      deadline: tester.binding.clock.now().add(const Duration(milliseconds: 600)),
       served: const {0, 1},
-      onServe: (idx, _) => sent.add(idx),
+      onServe: (idx, _) async {
+        sent.add(idx);
+        return 0;
+      },
     );
     await _pump(tester, size: const Size(400, 900), pk: pk);
     await tester.tap(find.byKey(const Key('open-pk')));

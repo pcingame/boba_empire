@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
@@ -108,24 +110,19 @@ double walkerFeetFromBottom(int stage, double sceneWidth, double zoom) {
 /// tinh…) không hợp với khách đi bộ ngoài phố.
 bool stageHasWalkers(int stage) => stage >= 1 && stage <= 12;
 
-/// Kịch bản khách đi qua (thuần, test được): chờ một khoảng ngẫu nhiên → đi ngang cảnh → chờ…
-/// Khoảng chờ dài hơn khi máy yếu; mỗi lượt chọn hướng, bộ màu, cỡ và tốc độ ngẫu nhiên.
+/// Lịch khách độc lập với đồ họa. Mỗi pha là chờ hoặc ghé quán.
 class WalkerScript {
-  WalkerScript(this.random, this.quality) {
-    _wait = 2 + random.nextDouble() * 3; // lượt đầu tới sớm để người chơi thấy
+  WalkerScript(this.random) {
+    duration = _seconds(2, 5);
   }
 
   final math.Random random;
-  EffectsQuality quality;
-
-  double _wait = 0;
-  double _walkSeconds = 7;
-  double _t = 0;
+  late Duration duration;
   bool walking = false;
   int _walks = 0;
 
-  /// 0..1 dọc đường đi của lượt hiện tại.
-  double get progress => walking ? (_t / _walkSeconds).clamp(0.0, 1.0) : 0;
+  Duration _seconds(double min, double max) =>
+      Duration(milliseconds: ((min + random.nextDouble() * (max - min)) * 1000).round());
 
   /// +1 đi từ trái sang phải, −1 ngược lại.
   int dir = 1;
@@ -137,33 +134,13 @@ class WalkerScript {
   /// Hệ số cỡ nhân vật (0.9..1.1).
   double scale = 1;
 
-  (double, double) get _gap => switch (quality) {
-        EffectsQuality.high => (6, 14),
-        EffectsQuality.medium => (12, 26),
-        _ => (45, 70),
-      };
-
-  /// Tiến thời gian [dt] giây. Trả true khi vừa kết thúc một lượt đi.
-  bool step(double dt) {
+  void advance() {
+    walking = !walking;
     if (!walking) {
-      _wait -= dt;
-      if (_wait <= 0) _begin();
-      return false;
+      duration = _seconds(12, 26); // Khoảng chờ của mức Vừa trước đây.
+      return;
     }
-    _t += dt;
-    if (_t >= _walkSeconds) {
-      walking = false;
-      final (lo, hi) = _gap;
-      _wait = lo + random.nextDouble() * (hi - lo);
-      return true;
-    }
-    return false;
-  }
-
-  void _begin() {
-    walking = true;
-    _t = 0;
-    _walkSeconds = 6.5 + random.nextDouble() * 2.5;
+    duration = _seconds(6.5, 9);
     dir = random.nextBool() ? 1 : -1;
     var next = random.nextInt(walkerSpecs.length);
     if (walkerSpecs.length > 1 && next == spec && _walks > 0) next = (next + 1) % walkerSpecs.length;
@@ -174,9 +151,8 @@ class WalkerScript {
   }
 }
 
-/// Khách đi ngang cảnh quán (Lottie `customer_walking`, đổi màu váy theo lượt). Chỉ dựng Lottie
-/// trong lúc đang đi; lúc chờ không dựng gì và không tốn khung. Theo mức chất lượng: Tắt /
-/// "giảm chuyển động" không dựng; Thấp đi rất thưa. Dừng khi bị hộp thoại phủ lên.
+/// Khách động ở Vừa/Cao. Thấp, Tắt và giảm chuyển động giữ bong bóng tĩnh.
+/// Hộp thoại và ứng dụng ra nền tạm dừng cả lịch lẫn chuyển động.
 class StageWalkers extends StatefulWidget {
   const StageWalkers({
     super.key,
@@ -213,45 +189,61 @@ class StageWalkers extends StatefulWidget {
   State<StageWalkers> createState() => _StageWalkersState();
 }
 
-class _StageWalkersState extends State<StageWalkers> with SingleTickerProviderStateMixin {
+class _StageWalkersState extends State<StageWalkers> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   // Controller KHÔNG có ticker chạy: giá trị do nhịp chung đặt (giống IdleMascot).
   late final AnimationController _c = AnimationController(vsync: this);
   final _tick = ValueNotifier<int>(0); // đổi mỗi nhịp để dựng lại vị trí
   late final WalkerScript _script;
   VoidCallback? _unsub;
+  final _elapsed = clock.stopwatch();
+  Timer? _phaseTimer;
   bool _covered = false;
+  bool _resumed = true;
+  bool _disableAnimations = false;
   bool _tipOffered = false; // lượt hiện tại có bong bóng boa chưa bị bấm
   bool _orderOffered = false; // lượt hiện tại có bong bóng gọi món
-  double _cycle = 0; // giây trong chu kỳ bước chân
+  double get _cycle => _elapsed.elapsedMilliseconds / 1000;
   double _loopSeconds = 1.0;
 
   @override
   void initState() {
     super.initState();
-    _script = WalkerScript(widget.random ?? debugWalkerRandom ?? math.Random(), EffectsController.instance.quality.value);
+    _script = WalkerScript(widget.random ?? debugWalkerRandom ?? math.Random());
+    WidgetsBinding.instance.addObserver(this);
+    final state = WidgetsBinding.instance.lifecycleState;
+    _resumed = state == null || state == AppLifecycleState.resumed;
     EffectsController.instance.quality.addListener(_onQuality);
-    _sync();
   }
 
-  bool get _active =>
-      !reduceMotion &&
-      stageHasWalkers(widget.stage) &&
-      EffectsController.instance.quality.value != EffectsQuality.off;
+  bool get _animated => !_disableAnimations && !reduceMotion &&
+      EffectsController.instance.quality.value != EffectsQuality.low;
 
-  void _onQuality() {
-    if (!mounted) return;
-    _script.quality = EffectsController.instance.quality.value;
-    setState(_sync);
-  }
+  void _onQuality() => setState(_sync);
 
   @override
   void didUpdateWidget(StageWalkers old) {
     super.didUpdateWidget(old);
-    if (old.stage != widget.stage) setState(_sync);
+    if (old.stage != widget.stage) _sync();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _resumed = state == AppLifecycleState.resumed;
+    _sync();
   }
 
   void _sync() {
-    if (_active) {
+    final active = stageHasWalkers(widget.stage) && _resumed && !_covered;
+    // Một timer cho mỗi lần đến/rời quán. Đổi đồ họa không tạo lại lượt.
+    if (active) {
+      _elapsed.start();
+      _phaseTimer ??= Timer(_script.duration - _elapsed.elapsed, _advance);
+    } else {
+      _phaseTimer?.cancel();
+      _phaseTimer = null;
+      _elapsed.stop();
+    }
+    if (active && _script.walking && _animated) {
       _unsub ??= AmbientTicker.instance.subscribe(_onTick);
     } else {
       _unsub?.call();
@@ -259,30 +251,25 @@ class _StageWalkersState extends State<StageWalkers> with SingleTickerProviderSt
     }
   }
 
-  void _onTick(double dt) {
-    if (_covered) return;
-    final was = _script.walking;
-    final finished = _script.step(dt);
-    if (_script.walking) {
-      _cycle += dt;
-      _c.value = (_cycle % _loopSeconds) / _loopSeconds;
-      _tick.value++;
-    }
-    if (!was && _script.walking) {
-      _cycle = 0; // lượt mới: bước chân bắt đầu từ khung đầu
-      // 70% khách có boa (khi hết thời gian hồi) — không phải khách nào cũng boa, nên bong bóng là
-      // thứ đáng để mắt tìm chứ không phải việc phải làm mỗi lượt.
-      _tipOffered = (widget.canTip?.call() ?? false) && _script.random.nextDouble() < 0.7;
-      // Khách không boa thì có lúc gọi món (chạm để pha đúng món đó ở trò Công thức).
-      _orderOffered = !_tipOffered && (widget.canOrder?.call() ?? false) && _script.random.nextDouble() < 0.4;
-    }
-    if (finished) {
-      _tipOffered = false;
-      _orderOffered = false;
-    }
-    if (was != _script.walking || finished) {
-      if (mounted) setState(() {}); // bắt đầu/kết thúc lượt: dựng/gỡ Lottie
-    }
+  void _advance() {
+    _phaseTimer = null;
+    _elapsed.reset();
+    _script.advance();
+    _tipOffered = _script.walking && (widget.canTip?.call() ?? false) && _script.random.nextDouble() < 0.7;
+    _orderOffered = _script.walking && !_tipOffered &&
+        (widget.canOrder?.call() ?? false) && _script.random.nextDouble() < 0.4;
+    setState(_sync);
+  }
+
+  void _onTick(double _) {
+    _c.value = (_cycle % _loopSeconds) / _loopSeconds;
+    _tick.value++;
+  }
+
+  void _onOrderTap() {
+    if (!_orderOffered) return;
+    setState(() => _orderOffered = false);
+    widget.onOrder?.call();
   }
 
   final _bubbleKey = GlobalKey();
@@ -299,10 +286,14 @@ class _StageWalkersState extends State<StageWalkers> with SingleTickerProviderSt
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
     _covered = route != null && !route.isCurrent;
+    _disableAnimations = MediaQuery.disableAnimationsOf(context);
+    _sync();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _phaseTimer?.cancel();
     EffectsController.instance.quality.removeListener(_onQuality);
     _unsub?.call();
     _c.dispose();
@@ -312,7 +303,23 @@ class _StageWalkersState extends State<StageWalkers> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    if (!_active || !_script.walking) return const SizedBox.shrink();
+    if (!stageHasWalkers(widget.stage) || !_script.walking) return const SizedBox.shrink();
+    final bubble = _tipOffered
+        ? _TipBubble(key: _bubbleKey, onTap: _onTipTap)
+        : _orderOffered ? _OrderBubble(onTap: _onOrderTap) : null;
+    if (!_animated) {
+      if (bubble == null) return const SizedBox.shrink();
+      return Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const IgnorePointer(child: Icon(Icons.person_rounded, size: 26, color: Color(0xFF70452F))),
+            bubble,
+          ]),
+        ),
+      );
+    }
     return LayoutBuilder(builder: (context, box) {
           // Nhân vật chiếm ~90% chiều cao khung Lottie, đứng giữa khung: khung = chiều cao mong muốn.
           final spec = walkerSpecs[_script.spec];
@@ -336,7 +343,7 @@ class _StageWalkersState extends State<StageWalkers> with SingleTickerProviderSt
           return AnimatedBuilder(
             animation: _tick,
             builder: (context, child) {
-              final p = _script.progress;
+              final p = (_elapsed.elapsedMilliseconds / _script.duration.inMilliseconds).clamp(0.0, 1.0);
               final from = _script.dir == 1 ? -0.12 : 1.12;
               final to = _script.dir == 1 ? 1.12 : -0.12;
               final cx = (from + (to - from) * p) * box.maxWidth;
@@ -346,21 +353,13 @@ class _StageWalkersState extends State<StageWalkers> with SingleTickerProviderSt
                   bottom: bottom,
                   child: IgnorePointer(child: RepaintBoundary(child: child!)),
                 ),
-                if (_orderOffered)
+                if (bubble != null)
                   Positioned(
-                    left: cx - _tipBubbleSize / 2,
-                    bottom: bottom + canvas * 0.93 + 3 * math.sin(_cycle * 5),
-                    child: _OrderBubble(onTap: () {
-                      setState(() => _orderOffered = false);
-                      widget.onOrder?.call();
-                    }),
-                  ),
-                if (_tipOffered)
-                  Positioned(
-                    left: cx - _tipBubbleSize / 2,
-                    // Ngay trên đầu nhân vật (đầu sát mép trên khung Lottie), lắc nhẹ theo nhịp bước.
-                    bottom: bottom + canvas * 0.93 + 3 * math.sin(_cycle * 5),
-                    child: _TipBubble(key: _bubbleKey, onTap: _onTipTap),
+                    // Vẫn bấm được cả khi khách vừa bước vào hoặc sắp đi khỏi.
+                    left: (cx - _tipBubbleSize / 2).clamp(0.0, math.max(0.0, box.maxWidth - _tipBubbleSize)),
+                    bottom: (bottom + canvas * 0.93 + 3 * math.sin(_cycle * 5))
+                        .clamp(0.0, math.max(0.0, box.maxHeight - _tipBubbleSize)),
+                    child: bubble,
                   ),
               ]);
             },
