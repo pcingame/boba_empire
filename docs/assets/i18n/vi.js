@@ -129,6 +129,9 @@
   "tet": "Tết Nguyên Đán",
   "valentine": "Valentine",
   "womens_day": "Quốc tế Phụ nữ 8/3",
+  "songkran": "Lễ hội té nước Songkran",
+  "tea_day": "Ngày Trà Sữa",
+  "summer": "Lễ hội mùa hè",
   "mid_autumn": "Tết Trung Thu"
  },
  "faqLead": "Những câu hỏi hay gặp.",

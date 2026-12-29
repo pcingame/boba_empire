@@ -2,6 +2,7 @@
   "_": "Gia tri dang chay trong app. Sua so roi Publish. Ngoai khoang hop le thi app BO QUA (xem SETUP.md 2b).",
   "stage2UnlockCost": 300,
   "stage3UnlockCost": 100000,
+  "stage4UnlockCost": 10000000,
   "progressiveUi": 1,
   "bonusPerStar": 0.02,
   "prestigeK": 0.02,

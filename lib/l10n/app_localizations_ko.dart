@@ -457,6 +457,65 @@ class AppLocalizationsKo extends AppLocalizations {
   String get festivalMidAutumn => '추석';
 
   @override
+  String get accessoryWaterGun => '물총';
+
+  @override
+  String get accessoryHibiscus => '히비스커스';
+
+  @override
+  String get accessoryTukTuk => '툭툭';
+
+  @override
+  String get accessoryGreatWave => '큰 파도';
+
+  @override
+  String get accessoryGreenTea => '녹차';
+
+  @override
+  String get accessoryIcedTea => '아이스티';
+
+  @override
+  String get accessoryFruitPunch => '과일 펀치';
+
+  @override
+  String get accessoryGoldenBoba => '황금 버블티';
+
+  @override
+  String get accessoryVolleyball => '배구공';
+
+  @override
+  String get accessorySurfer => '서퍼';
+
+  @override
+  String get accessoryDolphin => '돌고래';
+
+  @override
+  String get accessorySummerSun => '여름 태양';
+
+  @override
+  String get festivalSongkran => '송끄란 물 축제';
+
+  @override
+  String get festivalTeaDay => '버블티의 날';
+
+  @override
+  String get festivalSummer => '여름 축제';
+
+  @override
+  String get todoLbReward => '주간 상위 보상이 기다리고 있어요';
+
+  @override
+  String get todoDaily => '받을 보상이 있어요';
+
+  @override
+  String todoPrestige(String percent) {
+    return '지금 프랜차이즈: 수입 +$percent% 영구';
+  }
+
+  @override
+  String get todoBranch => '지점에 받을 보상이 있어요';
+
+  @override
   String get dailyClaim => '받기';
 
   @override
@@ -3924,19 +3983,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get whatsNewOffline => '💰 게임을 다시 열 때 오프라인 코인을 못 받던 문제를 수정했어요';
+  String get whatsNewTodo => '👉 홈 화면이 지금 하면 가장 좋은 일을 알려 주고, 탭 한 번으로 이동해요';
 
   @override
-  String get whatsNewFirstCup => '🧋 주문대로 만들기: 첫 잔을 단계별로 안내해 드려요';
+  String get whatsNewStage4 => '⭐ 4단계 비용이 5분의 1로 줄고, 프랜차이즈할 때가 되면 알려 드려요';
 
   @override
-  String get whatsNewFaster => '🚀 더 빠른 시작: 2·3단계 해금 비용과 초반 퀘스트 목표를 낮췄어요';
-
-  @override
-  String get whatsNewBossAds => '👹 일일 보스: 남은 광고 횟수가 잘못 표시되던 문제를 수정했어요';
-
-  @override
-  String get whatsNewSmooth => '✨ 컵 탭과 떨어지는 펄: 효과를 깔끔하게 다듬고 마지막 수까지 보여 드려요';
+  String get whatsNewFestivals =>
+      '🎉 한정 액세서리 12종과 함께 새 축제 3개가 찾아와요: 송끄란, 버블티의 날, 여름 축제';
 
   @override
   String get whatsNewLater => '나중에';

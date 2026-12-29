@@ -129,6 +129,9 @@
   "tet": "Tahun Baru Imlek",
   "valentine": "Hari Valentine",
   "womens_day": "Hari Perempuan Internasional",
+  "songkran": "Festival Air Songkran",
+  "tea_day": "Hari Bubble Tea",
+  "summer": "Festival Musim Panas",
   "mid_autumn": "Festival Pertengahan Musim Gugur"
  },
  "faqLead": "Pertanyaan yang sering diajukan.",

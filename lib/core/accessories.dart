@@ -381,6 +381,24 @@ final List<Festival> festivals = [
     Accessory('lipstick', AccessoryRarity.epic, '💄'),
     Accessory('princess', AccessoryRarity.legendary, '👸'),
   ]),
+  Festival('songkran', DateTime.utc(2027, 4, 10), DateTime.utc(2027, 4, 18), const [
+    Accessory('water_gun', AccessoryRarity.rare, '🔫'),
+    Accessory('hibiscus', AccessoryRarity.epic, '🌺'),
+    Accessory('tuk_tuk', AccessoryRarity.epic, '🛺'),
+    Accessory('great_wave', AccessoryRarity.legendary, '🌊'),
+  ]),
+  Festival('tea_day', DateTime.utc(2027, 4, 28), DateTime.utc(2027, 5, 5), const [
+    Accessory('green_tea', AccessoryRarity.rare, '🍵'),
+    Accessory('iced_tea', AccessoryRarity.epic, '🥤'),
+    Accessory('fruit_punch', AccessoryRarity.epic, '🍹'),
+    Accessory('golden_boba', AccessoryRarity.legendary, '🧋'),
+  ]),
+  Festival('summer', DateTime.utc(2027, 7, 1), DateTime.utc(2027, 7, 11), const [
+    Accessory('volleyball', AccessoryRarity.rare, '🏐'),
+    Accessory('surfer', AccessoryRarity.epic, '🏄'),
+    Accessory('dolphin', AccessoryRarity.epic, '🐬'),
+    Accessory('summer_sun', AccessoryRarity.legendary, '🌞'),
+  ]),
   Festival('mid_autumn', DateTime.utc(2027, 9, 8), DateTime.utc(2027, 9, 18), const [
     Accessory('mooncake', AccessoryRarity.rare, '🥮'),
     Accessory('rabbit', AccessoryRarity.epic, '🐇'),

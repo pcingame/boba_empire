@@ -876,6 +876,120 @@ abstract class AppLocalizations {
   /// **'Tết Trung Thu'**
   String get festivalMidAutumn;
 
+  /// No description provided for @accessoryWaterGun.
+  ///
+  /// In vi, this message translates to:
+  /// **'Súng nước'**
+  String get accessoryWaterGun;
+
+  /// No description provided for @accessoryHibiscus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoa dâm bụt'**
+  String get accessoryHibiscus;
+
+  /// No description provided for @accessoryTukTuk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xe tuk tuk'**
+  String get accessoryTukTuk;
+
+  /// No description provided for @accessoryGreatWave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sóng lớn'**
+  String get accessoryGreatWave;
+
+  /// No description provided for @accessoryGreenTea.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trà xanh'**
+  String get accessoryGreenTea;
+
+  /// No description provided for @accessoryIcedTea.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trà đá'**
+  String get accessoryIcedTea;
+
+  /// No description provided for @accessoryFruitPunch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trà trái cây'**
+  String get accessoryFruitPunch;
+
+  /// No description provided for @accessoryGoldenBoba.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trà sữa vàng'**
+  String get accessoryGoldenBoba;
+
+  /// No description provided for @accessoryVolleyball.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bóng chuyền'**
+  String get accessoryVolleyball;
+
+  /// No description provided for @accessorySurfer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lướt sóng'**
+  String get accessorySurfer;
+
+  /// No description provided for @accessoryDolphin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cá heo'**
+  String get accessoryDolphin;
+
+  /// No description provided for @accessorySummerSun.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặt trời mùa hè'**
+  String get accessorySummerSun;
+
+  /// No description provided for @festivalSongkran.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lễ hội té nước Songkran'**
+  String get festivalSongkran;
+
+  /// No description provided for @festivalTeaDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày Trà Sữa'**
+  String get festivalTeaDay;
+
+  /// No description provided for @festivalSummer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lễ hội mùa hè'**
+  String get festivalSummer;
+
+  /// No description provided for @todoLbReward.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thưởng top tuần đang chờ bạn nhận'**
+  String get todoLbReward;
+
+  /// No description provided for @todoDaily.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có quà chờ bạn nhận'**
+  String get todoDaily;
+
+  /// No description provided for @todoPrestige.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhượng quyền ngay: +{percent}% thu nhập vĩnh viễn'**
+  String todoPrestige(String percent);
+
+  /// No description provided for @todoBranch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi nhánh có thưởng chờ nhận'**
+  String get todoBranch;
+
   /// No description provided for @dailyClaim.
   ///
   /// In vi, this message translates to:
@@ -6835,35 +6949,23 @@ abstract class AppLocalizations {
   /// **'Có gì mới ở {version}'**
   String whatsNewTitle(String version);
 
-  /// No description provided for @whatsNewOffline.
+  /// No description provided for @whatsNewTodo.
   ///
   /// In vi, this message translates to:
-  /// **'💰 Sửa lỗi mở lại game có lúc không nhận được Xu ngoại tuyến'**
-  String get whatsNewOffline;
+  /// **'👉 Màn chính gợi ý việc đáng làm nhất, chạm là tới ngay'**
+  String get whatsNewTodo;
 
-  /// No description provided for @whatsNewFirstCup.
+  /// No description provided for @whatsNewStage4.
   ///
   /// In vi, this message translates to:
-  /// **'🧋 Pha theo đơn: chỉ dẫn từng bước cho ly đầu tiên'**
-  String get whatsNewFirstCup;
+  /// **'⭐ Giai đoạn 4 mở rẻ hơn 5 lần, có lời nhắc khi nên Nhượng quyền'**
+  String get whatsNewStage4;
 
-  /// No description provided for @whatsNewFaster.
+  /// No description provided for @whatsNewFestivals.
   ///
   /// In vi, this message translates to:
-  /// **'🚀 Đầu game nhanh hơn: giai đoạn 2 và 3 mở rẻ hơn, nhiệm vụ đầu dễ hơn'**
-  String get whatsNewFaster;
-
-  /// No description provided for @whatsNewBossAds.
-  ///
-  /// In vi, this message translates to:
-  /// **'👹 Boss ngày: sửa số lượt xem quảng cáo còn lại hiện sai'**
-  String get whatsNewBossAds;
-
-  /// No description provided for @whatsNewSmooth.
-  ///
-  /// In vi, this message translates to:
-  /// **'✨ Chạm ly và Trân Châu Rơi: hiệu ứng gọn hơn, xem trọn nước cuối'**
-  String get whatsNewSmooth;
+  /// **'🎉 Sắp tới có 3 dịp lễ mới với 12 phụ kiện độc quyền: Songkran, Ngày Trà Sữa, Lễ hội mùa hè'**
+  String get whatsNewFestivals;
 
   /// No description provided for @whatsNewLater.
   ///

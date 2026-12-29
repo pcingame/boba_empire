@@ -7,6 +7,7 @@ import 'dart:developer' as developer;
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import 'ad_bootstrap.dart';
 import 'ad_config.dart';
 import 'ad_service.dart';
 
@@ -52,6 +53,7 @@ class RealAdService implements AdService {
 
   @override
   Future<RewardOutcome> showRewardedAd() async {
+    AdBootstrap.allow(); // người mới tự bấm xem quảng cáo: không chờ tới GĐ3 nữa.
     final ad = _ad;
     if (ad == null) {
       developer.log('Rewarded ad not ready when requested', name: 'AdService');

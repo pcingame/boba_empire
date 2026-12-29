@@ -113,7 +113,7 @@ Future<void> main() async {
     // Chạy song song, chỉ RealAdService chờ nó xong mới nạp quảng cáo.
     final useUnity = AdConfig.useUnity;
     final adsReady = AdBootstrap.ready =
-        useUnity ? initUnityAds() : AdBootstrap.initialize();
+        AdBootstrap.allowed.then((_) => useUnity ? initUnityAds() : AdBootstrap.initialize());
     void onAdUnavailable() {
       // currentContext của key chính là context CỦA ScaffoldMessenger, nên
       // ScaffoldMessenger.of(ctx) tìm tổ tiên và ném FlutterError (crash).

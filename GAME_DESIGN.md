@@ -95,7 +95,7 @@ income/s = Σ(nguồn) × (1 + mốc_vàng·0.03)      ← "Mốc vàng" (mục 
 | 1 — Xe đẩy vỉa hè | 0 | Trà đen (15, 0.5) |
 | 2 — Kiosk cửa hàng nhỏ | 300 | Trân châu (100, 4) · Thạch (330, 14) · Pudding (1 100, 45) |
 | 3 — Chuỗi cafe sang trọng | 100 000 | Trà sữa kem nướng (4 000, 160) · Matcha xô (12 000, 500) |
-| 4 — Xưởng trà sữa nướng | 50 000 000 | Sữa tươi đường đen (40 000, 1 600) · Trà sữa nướng (130 000, 5 000) |
+| 4 — Xưởng trà sữa nướng | 10 000 000 | Sữa tươi đường đen (40 000, 1 600) · Trà sữa nướng (130 000, 5 000) |
 | 5 — Nhà máy phô mai tươi | 5 000 000 000 | Kem phô mai (430 000, 16 000) · Trà trái cây (1 400 000, 50 000) |
 | 6 — Đế chế toàn cầu | 500 000 000 000 | Boba vàng (4 600 000, 160 000) · Trà sữa ngân hà (15 000 000, 520 000) |
 
@@ -1125,7 +1125,7 @@ Mọi chuyển động theo mức hiệu ứng (`EffectsQuality`/`reduceMotion`,
 - Hệ thống **trưng bày quanh cốc** có sẵn (`equippedAccessories`, 3 ô + 1 ô VIP) nay còn cho buff. Không
   thêm bảng/SQL; không đổi BXH.
 - **4 họ** (`lib/core/accessory_loadout.dart`, mỗi món thuộc đúng một họ — test khoá cả **208 món**:
-  160 chính + 28 lễ hội + 12 cửa hàng Hội + 8 VIP): 🔥 Nhiệt huyết = giá trị chạm (cả Tự động chạm) ·
+  160 chính + 40 lễ hội + 12 cửa hàng Hội + 8 VIP): 🔥 Nhiệt huyết = giá trị chạm (cả Tự động chạm) ·
   ✨ Lấp lánh = thu nhập tự động · 🌿 Yên bình = thu nhập offline · 💎 Tinh tế = giảm giá nâng cấp.
   Gán **luân phiên trong từng độ hiếm** để họ nào cũng đủ 4 độ hiếm — nên tên họ trung tính, KHÔNG theo
   hình (gán theo chủ đề thì họ "ngọt" gần như không có Sử thi/Huyền thoại). Thêm món MỚI phải thêm vào một
@@ -1357,6 +1357,8 @@ Mục bằng 0 ẩn (trừ Xu); tuần không làm gì thì không bật popup. 
 ## Mở dần màn chính cho người mới (1.0.15)
 
 - `lib/state/feature_gate.dart`: GĐ2 mở Nhiệm vụ & Quà, Trò chơi; GĐ3 mở Sưu tập, Quán của tôi, Nhượng quyền; GĐ4 mở Thi đấu, Cộng đồng. Shop và Cài đặt luôn có.
+- `lib/state/next_todo.dart` (1.0.16): thanh nhiệm vụ ở màn chính nhường chỗ cho MỘT việc đáng làm (thưởng top tuần → quà ngày/thành tựu → Nhượng quyền lần đầu khi được ≥ +100% → chi nhánh), trừ khi nhiệm vụ đang chờ Nhận.
+- Quảng cáo (1.0.16): người mới chưa bị hỏi quyền quảng cáo/theo dõi lúc mở app; đợi tới GĐ3, lần mở app sau, hoặc khi tự bấm xem quảng cáo (`AdBootstrap.allow`).
 - Đã từng Nhượng quyền hoặc Kỷ Nguyên thì luôn mở hết (giai đoạn bị đưa về 1). Máy đã có save trước bản này không bị ẩn gì.
 - Mục mới mở có chấm ở góc trái tới lần bấm đầu. Tắt cả cơ chế từ xa: `progressiveUi` = 0.
 - Sau chương 2 mời bật thông báo; sau chương 4 (hoặc lần Nhượng quyền kế tiếp của người chơi cũ) xin đánh giá App Store. Mỗi thứ một lần mỗi máy.

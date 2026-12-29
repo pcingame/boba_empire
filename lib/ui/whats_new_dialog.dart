@@ -13,11 +13,9 @@ Future<void> showWhatsNew(BuildContext context, String version) {
     builder: (ctx) {
       final l10n = AppLocalizations.of(ctx)!;
       final items = [
-        l10n.whatsNewOffline,
-        l10n.whatsNewFirstCup,
-        l10n.whatsNewFaster,
-        l10n.whatsNewBossAds,
-        l10n.whatsNewSmooth,
+        l10n.whatsNewTodo,
+        l10n.whatsNewStage4,
+        l10n.whatsNewFestivals,
       ];
       return AlertDialog(
         key: const Key('whats-new'),

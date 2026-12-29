@@ -466,6 +466,65 @@ class AppLocalizationsPt extends AppLocalizations {
   String get festivalMidAutumn => 'Festival da Lua';
 
   @override
+  String get accessoryWaterGun => 'Pistola de água';
+
+  @override
+  String get accessoryHibiscus => 'Hibisco';
+
+  @override
+  String get accessoryTukTuk => 'Tuk-tuk';
+
+  @override
+  String get accessoryGreatWave => 'Grande onda';
+
+  @override
+  String get accessoryGreenTea => 'Chá verde';
+
+  @override
+  String get accessoryIcedTea => 'Chá gelado';
+
+  @override
+  String get accessoryFruitPunch => 'Ponche de frutas';
+
+  @override
+  String get accessoryGoldenBoba => 'Boba dourado';
+
+  @override
+  String get accessoryVolleyball => 'Vôlei';
+
+  @override
+  String get accessorySurfer => 'Surfista';
+
+  @override
+  String get accessoryDolphin => 'Golfinho';
+
+  @override
+  String get accessorySummerSun => 'Sol de verão';
+
+  @override
+  String get festivalSongkran => 'Festival da Água Songkran';
+
+  @override
+  String get festivalTeaDay => 'Dia do Bubble Tea';
+
+  @override
+  String get festivalSummer => 'Festival de Verão';
+
+  @override
+  String get todoLbReward => 'Prêmios do top semanal esperando';
+
+  @override
+  String get todoDaily => 'Você tem prêmios para receber';
+
+  @override
+  String todoPrestige(String percent) {
+    return 'Prestígio agora: +$percent% de renda para sempre';
+  }
+
+  @override
+  String get todoBranch => 'Suas filiais têm prêmios para coletar';
+
+  @override
   String get dailyClaim => 'Resgatar';
 
   @override
@@ -3989,24 +4048,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get whatsNewOffline =>
-      '💰 Corrigido: às vezes as Moedas offline não eram recebidas ao reabrir o jogo';
+  String get whatsNewTodo =>
+      '👉 A tela inicial sugere a melhor coisa a fazer, a um toque';
 
   @override
-  String get whatsNewFirstCup =>
-      '🧋 Preparar pedidos: ajuda passo a passo no primeiro copo';
+  String get whatsNewStage4 =>
+      '⭐ A etapa 4 custa 5 vezes menos, com aviso quando vale a pena o Prestígio';
 
   @override
-  String get whatsNewFaster =>
-      '🚀 Começo mais rápido: etapas 2 e 3 mais baratas e primeiras missões mais fáceis';
-
-  @override
-  String get whatsNewBossAds =>
-      '👹 Chefão diário: corrigido o número de anúncios restantes';
-
-  @override
-  String get whatsNewSmooth =>
-      '✨ Toques no copo e Pérolas Caindo: efeitos mais limpos e a última jogada aparece inteira';
+  String get whatsNewFestivals =>
+      '🎉 Vêm aí 3 festivais novos com 12 acessórios exclusivos: Songkran, Dia do Bubble Tea e Festival de Verão';
 
   @override
   String get whatsNewLater => 'Depois';

@@ -1181,6 +1181,7 @@ class GameController extends Notifier<GameSnapshot> {
   /// Nhượng quyền/Kỷ Nguyên (reset cấp) không làm tiến độ ngày tụt.
   void _addBuys(int n) {
     if (n <= 0) return;
+    if (_game.buyCount == 0) logEvent('first_buy');
     _game.buyCount += n;
     addDailyProgress(_game, DailyQuestKind.buy, n.toDouble());
   }
@@ -1654,7 +1655,7 @@ class GameController extends Notifier<GameSnapshot> {
   /// Chạm ly → +tiền (nhân boost Mưa vàng nếu đang có). Trả về số Xu vừa nhận
   /// để UI hiện hiệu ứng "+X" bay lên.
   double tapCup() {
-    _game.tapCount++;
+    if (_game.tapCount++ == 0) logEvent('first_tap');
     addDailyProgress(_game, DailyQuestKind.tap, 1);
     addDungeon(_game, DungeonBar.tap, 1, _clock());
     final gained =
@@ -1715,7 +1716,7 @@ class GameController extends Notifier<GameSnapshot> {
     if (ok) {
       _awardAchievements();
       unawaited(saveNow());
-      unawaited(_analytics?.log('stage_reached', {'stage': _game.stage}));
+      logEvent('stage_reached', {'stage': _game.stage});
       state = _snapshot();
     }
     return ok;
@@ -1747,6 +1748,7 @@ class GameController extends Notifier<GameSnapshot> {
     if (ok) {
       _awardAchievements();
       unawaited(saveNow());
+      logEvent('stage_reached', {'stage': _game.stage});
       state = _snapshot();
     }
     return ok;
@@ -1922,6 +1924,7 @@ class GameController extends Notifier<GameSnapshot> {
     final bonusCash = adBonus
         ? state.incomePerSecond * Balance.prestigeAdBonusSeconds
         : 0.0;
+    final (stage, first) = (_game.stage, _game.prestigeStars == 0 && _game.ascensionCount == 0);
     final gained = prestige(_game);
     if (gained > 0) {
       addWeeklyProgress(_game, WeeklyQuestKind.prestige, 1);
@@ -1931,6 +1934,8 @@ class GameController extends Notifier<GameSnapshot> {
       unawaited(_analytics?.log('prestige', {
         'starsGained': gained,
         'totalStars': _game.prestigeStars,
+        'stage': stage,
+        'first': first,
       }));
       state = _snapshot();
     }
@@ -2784,6 +2789,7 @@ class GameController extends Notifier<GameSnapshot> {
   /// Đánh dấu đã xem hướng dẫn "Cách chơi". Lưu ngay để lần sau không tự hiện.
   void markTutorialSeen() {
     if (_game.tutorialSeen) return;
+    logEvent('tutorial_done', {'skipped': _game.buyCount == 0});
     setTutorialSeen(_game);
     unawaited(saveNow());
     state = _snapshot();

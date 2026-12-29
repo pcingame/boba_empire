@@ -68,9 +68,11 @@ class FeaturesSeen extends Notifier<Set<String>> {
   @override
   Set<String> build() => {...?ref.watch(sharedPreferencesProvider).getStringList(featuresSeenKey)};
 
-  void mark(GatedFeature f) {
-    if (state.contains(f.name)) return;
-    state = {...state, f.name};
+  void mark(GatedFeature f) => markId(f.name);
+
+  void markId(String id) {
+    if (state.contains(id)) return;
+    state = {...state, id};
     unawaited(ref.read(sharedPreferencesProvider).setStringList(featuresSeenKey, state.toList()));
   }
 }

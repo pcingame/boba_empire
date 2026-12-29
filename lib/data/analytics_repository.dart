@@ -14,6 +14,8 @@ import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -40,6 +42,9 @@ class AnalyticsRepository {
     return List.generate(32, (_) => rand.nextInt(16).toRadixString(16)).join();
   }
 
+  /// Phiên bản app, hỏi nền tảng một lần. Mọi sự kiện đều kèm `v` và `os` để so được bản này với bản trước, iOS với Android.
+  static final Future<String> _version = PackageInfo.fromPlatform().then((i) => i.version);
+
   /// Ghi 1 sự kiện. Không throw ra ngoài — lỗi bị nuốt (log nội bộ) đúng
   /// tinh thần "không bao giờ được phép ảnh hưởng gameplay" ở trên.
   Future<void> log(String event, [Map<String, dynamic> props = const {}]) async {
@@ -47,7 +52,7 @@ class AnalyticsRepository {
       await _client.from('analytics_events').insert({
         'device_id': _deviceId,
         'event': event,
-        'props': props,
+        'props': {...props, 'v': await _version, 'os': defaultTargetPlatform.name},
       });
     } catch (e) {
       developer.log('analytics log lỗi (bỏ qua): $e', name: 'Analytics');

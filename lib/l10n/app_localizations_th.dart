@@ -460,6 +460,65 @@ class AppLocalizationsTh extends AppLocalizations {
   String get festivalMidAutumn => 'เทศกาลไหว้พระจันทร์';
 
   @override
+  String get accessoryWaterGun => 'ปืนฉีดน้ำ';
+
+  @override
+  String get accessoryHibiscus => 'ดอกชบา';
+
+  @override
+  String get accessoryTukTuk => 'รถตุ๊กตุ๊ก';
+
+  @override
+  String get accessoryGreatWave => 'คลื่นยักษ์';
+
+  @override
+  String get accessoryGreenTea => 'ชาเขียว';
+
+  @override
+  String get accessoryIcedTea => 'ชาเย็น';
+
+  @override
+  String get accessoryFruitPunch => 'พันช์ผลไม้';
+
+  @override
+  String get accessoryGoldenBoba => 'ชานมทองคำ';
+
+  @override
+  String get accessoryVolleyball => 'วอลเลย์บอล';
+
+  @override
+  String get accessorySurfer => 'นักโต้คลื่น';
+
+  @override
+  String get accessoryDolphin => 'โลมา';
+
+  @override
+  String get accessorySummerSun => 'พระอาทิตย์ฤดูร้อน';
+
+  @override
+  String get festivalSongkran => 'เทศกาลสงกรานต์';
+
+  @override
+  String get festivalTeaDay => 'วันชานมไข่มุก';
+
+  @override
+  String get festivalSummer => 'เทศกาลฤดูร้อน';
+
+  @override
+  String get todoLbReward => 'รางวัลท็อปประจำสัปดาห์รอคุณอยู่';
+
+  @override
+  String get todoDaily => 'มีรางวัลรอรับ';
+
+  @override
+  String todoPrestige(String percent) {
+    return 'เพรสทีจตอนนี้: รายได้ +$percent% ถาวร';
+  }
+
+  @override
+  String get todoBranch => 'สาขามีรางวัลรอเก็บ';
+
+  @override
   String get dailyClaim => 'รับ';
 
   @override
@@ -3964,24 +4023,16 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get whatsNewOffline =>
-      '💰 แก้ปัญหาเปิดเกมใหม่แล้วบางครั้งไม่ได้รับเหรียญออฟไลน์';
+  String get whatsNewTodo =>
+      '👉 หน้าหลักแนะนำสิ่งที่ควรทำที่สุด แตะครั้งเดียวถึงเลย';
 
   @override
-  String get whatsNewFirstCup =>
-      '🧋 ชงตามออเดอร์: มีคำแนะนำทีละขั้นสำหรับแก้วแรก';
+  String get whatsNewStage4 =>
+      '⭐ ด่าน 4 ถูกลง 5 เท่า พร้อมเตือนเมื่อถึงเวลาเพรสทีจ';
 
   @override
-  String get whatsNewFaster =>
-      '🚀 เริ่มเกมเร็วขึ้น: ด่าน 2 และ 3 ถูกลง ภารกิจช่วงแรกง่ายขึ้น';
-
-  @override
-  String get whatsNewBossAds =>
-      '👹 บอสรายวัน: แก้จำนวนครั้งดูโฆษณาที่เหลือซึ่งแสดงผิด';
-
-  @override
-  String get whatsNewSmooth =>
-      '✨ การแตะแก้วและ ไข่มุกร่วง: เอฟเฟกต์สะอาดตาขึ้น และเห็นตาสุดท้ายจนจบ';
+  String get whatsNewFestivals =>
+      '🎉 เตรียมพบ 3 เทศกาลใหม่กับเครื่องประดับพิเศษ 12 ชิ้น: สงกรานต์ วันชานมไข่มุก และเทศกาลฤดูร้อน';
 
   @override
   String get whatsNewLater => 'ไว้ทีหลัง';

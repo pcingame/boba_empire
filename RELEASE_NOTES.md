@@ -9,7 +9,25 @@ người bản ngữ soát.
 
 ---
 
-## 1.0.15 (+30) — chưa nộp (iOS chậm nhất 18/1/2027)
+## 1.0.16 (+31) — chưa nộp (iOS chậm nhất 22/2/2027)
+
+**Bản trước:** 1.0.15 (+30), live 29/12/2026.
+
+**Nội dung:**
+- **Giai đoạn 4** 50 triệu → 10 triệu Xu; Remote Config `stage4UnlockCost` (không cần đặt).
+- **Việc nên làm** ở thanh nhiệm vụ màn chính, gồm lời nhắc Nhượng quyền lần đầu.
+- **3 dịp lễ:** Songkran 10/4–18/4, Ngày Trà Sữa 28/4–5/5, Lễ hội mùa hè 1/7–11/7/2027, 12 phụ kiện mới.
+- **Quyền quảng cáo/theo dõi** không còn hỏi ngay lúc mở app lần đầu.
+- **Đo phút đầu:** sự kiện `first_tap`, `first_buy`, `tutorial_done`; mọi sự kiện kèm phiên bản và nền tảng.
+- **Android:** APK bỏ x86_64.
+
+**Phải chạy lại SQL trước khi phát hành:** `event_leaderboard_schema.sql` (thiếu thì bảng sự kiện của 3 dịp mới không nhận điểm), `admin_metrics_schema.sql` (chỉ phục vụ admin).
+
+**Chữ trên store:** `assets/store/listing_1.0.16.json` (tên, phụ đề, từ khoá, quảng bá; `whatsNew` và `description` là tên file trong `whatsnew_1.0.16/` và `description_1.0.14/`). Thêm 3 ngôn ngữ en-US, es-MX, es-ES. pt-PT đang là chữ Tây Ban Nha, thay bằng tiếng Bồ Đào Nha.
+
+⚠️ Bản dịch máy chưa có người bản ngữ duyệt.
+
+## 1.0.15 (+30) — live 29/12/2026
 
 **Bản trước:** 1.0.14 (+29).
 

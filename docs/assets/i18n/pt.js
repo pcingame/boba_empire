@@ -129,6 +129,9 @@
   "tet": "Ano Novo Lunar",
   "valentine": "Dia dos Namorados",
   "womens_day": "Dia da Mulher",
+  "songkran": "Festival da Água Songkran",
+  "tea_day": "Dia do Bubble Tea",
+  "summer": "Festival de Verão",
   "mid_autumn": "Festival da Lua"
  },
  "faqLead": "Perguntas frequentes.",

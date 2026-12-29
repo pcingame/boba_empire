@@ -18,6 +18,7 @@ import '../core/economy.dart';
 import '../core/essence.dart' show masteryMultiplier;
 import '../core/accessory_loadout.dart' show loadoutBuffs;
 import '../core/format.dart';
+import '../ads/ad_bootstrap.dart';
 import '../ads/ad_service.dart';
 import '../core/models.dart';
 import '../core/recipe_quiz.dart' show pickRecipes;
@@ -32,6 +33,7 @@ import '../core/rival.dart';
 import '../iap/iap_products.dart';
 import '../iap/iap_service.dart';
 import 'bank_order_dialog.dart';
+import 'branches_page.dart' show showBranches;
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_ext.dart';
 import '../market/market_highlight.dart';
@@ -40,6 +42,7 @@ import '../core/comeback.dart';
 import '../notify/reminders.dart';
 import '../notify/review_prompt.dart';
 import '../state/feature_gate.dart';
+import '../state/next_todo.dart';
 import '../state/game_providers.dart';
 import '../state/game_snapshot.dart';
 import '../state/recipe_providers.dart';
@@ -58,6 +61,7 @@ import 'daily_hub_dialog.dart';
 import 'daily_dialog.dart';
 import 'event_dialog.dart';
 import 'gem_shop.dart';
+import 'leaderboards_hub_page.dart' show showLeaderboardsHub;
 import 'notify_ask_dialog.dart';
 import 'offline_dialog.dart';
 import 'recap_dialog.dart';
@@ -157,6 +161,14 @@ class _HomePageState extends ConsumerState<HomePage>
       },
       fireImmediately: true,
     );
+    // Người mới: hộp đồng ý quảng cáo/theo dõi đợi tới GĐ3 hoặc lần mở app sau (xem AdBootstrap.allow).
+    ref.listenManual(
+      gameControllerProvider.select((s) => s.stage >= 3 || s.prestigeStars > 0),
+      (_, ok) {
+        if (ok) AdBootstrap.allow();
+      },
+      fireImmediately: true,
+    );
     // Nghe kết quả mua hàng để trao thưởng (stub phát rỗng → an toàn).
     _iapSub = ref.read(iapServiceProvider).purchases.listen(_onPurchase);
     _bankOrderSub = ref
@@ -171,6 +183,7 @@ class _HomePageState extends ConsumerState<HomePage>
       // thành "có save" và bị nhầm là người vừa cập nhật.
       final hadSaveAtLaunch =
           ref.read(sharedPreferencesProvider).containsKey(GameStorage.saveKey);
+      if (hadSaveAtLaunch) AdBootstrap.allow();
       // Khôi phục sản phẩm non-consumable (Gỡ QC / Gói khởi động) đã mua.
       unawaited(ref.read(iapServiceProvider).restore());
       _startVipPresence();
@@ -1912,6 +1925,9 @@ class _QuestBar extends ConsumerWidget {
     final done = ref.watch(gameControllerProvider.select((s) => s.questDone));
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    // Nhiệm vụ xong thì nút Nhận đứng trước; còn lại nhường chỗ cho việc đáng làm nhất (nếu có).
+    final todo = done ? null : ref.watch(nextTodoProvider);
+    if (todo != null) return _TodoBar(todo);
     final ratio = (progress / quest.threshold).clamp(0.0, 1.0).toDouble();
     final cur = progress > quest.threshold ? quest.threshold : progress;
 
@@ -1994,6 +2010,75 @@ class _QuestBar extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Thanh nhiệm vụ khi có việc đáng làm (xem [nextTodoProvider]): bấm là tới đúng chỗ. Cùng chiều cao với thanh nhiệm vụ.
+class _TodoBar extends ConsumerWidget {
+  const _TodoBar(this.todo);
+
+  final Todo todo;
+
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    ref.read(gameControllerProvider.notifier).logEvent('todo_tap', {'kind': todo.name});
+    switch (todo) {
+      case Todo.lbReward:
+        if (!await ensureOnlineLinked(context) || !context.mounted) return;
+        await showLeaderboardsHub(context);
+      case Todo.daily:
+        await showDailyHub(context);
+      case Todo.prestige:
+        ref.read(featuresSeenProvider.notifier).markId(prestigeNudgeId);
+        await showPrestigeDialog(context);
+      case Todo.branch:
+        await showBranches(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onTertiaryContainer;
+    final text = switch (todo) {
+      Todo.lbReward => l10n.todoLbReward,
+      Todo.daily => l10n.todoDaily,
+      // Làm tròn để số không nhảy theo từng giây.
+      Todo.prestige => l10n.todoPrestige(formatNumber(
+          (ref.watch(gameControllerProvider.select((s) => (s.prestigeStarsAvailable * Balance.bonusPerStar * 10).floor())) * 10)
+              .toDouble())),
+      Todo.branch => l10n.todoBranch,
+    };
+    return Material(
+      color: theme.colorScheme.tertiaryContainer,
+      child: InkWell(
+        key: Key('todo-${todo.name}'),
+        onTap: () => _open(context, ref),
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Row(
+            children: [
+              const ExcludeSemantics(child: Text('👉', style: TextStyle(fontSize: 14))),
+              const SizedBox(width: 6),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    style: theme.textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: color),
+            ],
+          ),
+        ),
       ),
     );
   }

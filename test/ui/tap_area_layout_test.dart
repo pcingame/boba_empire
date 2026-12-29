@@ -43,7 +43,11 @@ void main() {
         ));
         await tester.pumpAndSettle();
 
-        final quest = tester.getRect(find.byKey(const Key('quest-bar')));
+        // Có việc đáng làm (quà chờ nhận…) thì thanh "Việc nên làm" đứng đúng chỗ thanh nhiệm vụ.
+        final quest = tester.getRect(find.byWidgetPredicate((w) => switch (w.key) {
+              ValueKey<String>(:final value) => value == 'quest-bar' || value.startsWith('todo-'),
+              _ => false,
+            }));
         final circle = tester.getRect(find.byKey(const Key('tap-circle')));
         // Dải nhiệm vụ nằm TRÊN cảnh: vòng chạm (trong cảnh) ở dưới nó.
         expect(circle.top, greaterThanOrEqualTo(quest.bottom - 0.5),

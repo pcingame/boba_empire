@@ -50,7 +50,7 @@ void main() {
   testWidgets('ván mới: 0/160, cả 160 ô đều khoá ("???")', (tester) async {
     // Đủ cao để GridView dựng hết 160 ô (54 hàng) không cần cuộn — GridView.builder
     // chỉ dựng ô đang hiện trên màn, đếm thiếu nếu màn quá thấp.
-    await tester.binding.setSurfaceSize(const Size(400, 12800));
+    await tester.binding.setSurfaceSize(const Size(400, 13800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(await _app(const Locale('vi')));
     await tester.pumpAndSettle();

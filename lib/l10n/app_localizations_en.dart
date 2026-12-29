@@ -461,6 +461,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get festivalMidAutumn => 'Mid-Autumn Festival';
 
   @override
+  String get accessoryWaterGun => 'Water Gun';
+
+  @override
+  String get accessoryHibiscus => 'Hibiscus';
+
+  @override
+  String get accessoryTukTuk => 'Tuk-tuk';
+
+  @override
+  String get accessoryGreatWave => 'Great Wave';
+
+  @override
+  String get accessoryGreenTea => 'Green Tea';
+
+  @override
+  String get accessoryIcedTea => 'Iced Tea';
+
+  @override
+  String get accessoryFruitPunch => 'Fruit Punch';
+
+  @override
+  String get accessoryGoldenBoba => 'Golden Boba';
+
+  @override
+  String get accessoryVolleyball => 'Volleyball';
+
+  @override
+  String get accessorySurfer => 'Surfer';
+
+  @override
+  String get accessoryDolphin => 'Dolphin';
+
+  @override
+  String get accessorySummerSun => 'Summer Sun';
+
+  @override
+  String get festivalSongkran => 'Songkran Water Festival';
+
+  @override
+  String get festivalTeaDay => 'Bubble Tea Day';
+
+  @override
+  String get festivalSummer => 'Summer Festival';
+
+  @override
+  String get todoLbReward => 'Weekly top rewards are waiting';
+
+  @override
+  String get todoDaily => 'You have rewards to claim';
+
+  @override
+  String todoPrestige(String percent) {
+    return 'Prestige now: +$percent% income forever';
+  }
+
+  @override
+  String get todoBranch => 'Your branches have rewards to collect';
+
+  @override
   String get dailyClaim => 'Claim';
 
   @override
@@ -3980,24 +4039,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get whatsNewOffline =>
-      '💰 Fixed offline Coins sometimes missing when you reopen the game';
+  String get whatsNewTodo =>
+      '👉 The home screen suggests the best thing to do next, one tap away';
 
   @override
-  String get whatsNewFirstCup =>
-      '🧋 Brew by order: step-by-step help for your first cup';
+  String get whatsNewStage4 =>
+      '⭐ Stage 4 costs 5 times less, with a reminder when it is time to Prestige';
 
   @override
-  String get whatsNewFaster =>
-      '🚀 Faster start: stages 2 and 3 cost less, early quests are easier';
-
-  @override
-  String get whatsNewBossAds =>
-      '👹 Daily boss: fixed the wrong number of ad views left';
-
-  @override
-  String get whatsNewSmooth =>
-      '✨ Cup taps and Falling Pearls: cleaner effects, and you see the final move play out';
+  String get whatsNewFestivals =>
+      '🎉 3 new festivals coming with 12 exclusive accessories: Songkran, Bubble Tea Day and Summer Festival';
 
   @override
   String get whatsNewLater => 'Later';

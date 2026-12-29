@@ -462,6 +462,65 @@ class AppLocalizationsVi extends AppLocalizations {
   String get festivalMidAutumn => 'Tết Trung Thu';
 
   @override
+  String get accessoryWaterGun => 'Súng nước';
+
+  @override
+  String get accessoryHibiscus => 'Hoa dâm bụt';
+
+  @override
+  String get accessoryTukTuk => 'Xe tuk tuk';
+
+  @override
+  String get accessoryGreatWave => 'Sóng lớn';
+
+  @override
+  String get accessoryGreenTea => 'Trà xanh';
+
+  @override
+  String get accessoryIcedTea => 'Trà đá';
+
+  @override
+  String get accessoryFruitPunch => 'Trà trái cây';
+
+  @override
+  String get accessoryGoldenBoba => 'Trà sữa vàng';
+
+  @override
+  String get accessoryVolleyball => 'Bóng chuyền';
+
+  @override
+  String get accessorySurfer => 'Lướt sóng';
+
+  @override
+  String get accessoryDolphin => 'Cá heo';
+
+  @override
+  String get accessorySummerSun => 'Mặt trời mùa hè';
+
+  @override
+  String get festivalSongkran => 'Lễ hội té nước Songkran';
+
+  @override
+  String get festivalTeaDay => 'Ngày Trà Sữa';
+
+  @override
+  String get festivalSummer => 'Lễ hội mùa hè';
+
+  @override
+  String get todoLbReward => 'Thưởng top tuần đang chờ bạn nhận';
+
+  @override
+  String get todoDaily => 'Có quà chờ bạn nhận';
+
+  @override
+  String todoPrestige(String percent) {
+    return 'Nhượng quyền ngay: +$percent% thu nhập vĩnh viễn';
+  }
+
+  @override
+  String get todoBranch => 'Chi nhánh có thưởng chờ nhận';
+
+  @override
   String get dailyClaim => 'Nhận quà';
 
   @override
@@ -3971,24 +4030,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get whatsNewOffline =>
-      '💰 Sửa lỗi mở lại game có lúc không nhận được Xu ngoại tuyến';
+  String get whatsNewTodo =>
+      '👉 Màn chính gợi ý việc đáng làm nhất, chạm là tới ngay';
 
   @override
-  String get whatsNewFirstCup =>
-      '🧋 Pha theo đơn: chỉ dẫn từng bước cho ly đầu tiên';
+  String get whatsNewStage4 =>
+      '⭐ Giai đoạn 4 mở rẻ hơn 5 lần, có lời nhắc khi nên Nhượng quyền';
 
   @override
-  String get whatsNewFaster =>
-      '🚀 Đầu game nhanh hơn: giai đoạn 2 và 3 mở rẻ hơn, nhiệm vụ đầu dễ hơn';
-
-  @override
-  String get whatsNewBossAds =>
-      '👹 Boss ngày: sửa số lượt xem quảng cáo còn lại hiện sai';
-
-  @override
-  String get whatsNewSmooth =>
-      '✨ Chạm ly và Trân Châu Rơi: hiệu ứng gọn hơn, xem trọn nước cuối';
+  String get whatsNewFestivals =>
+      '🎉 Sắp tới có 3 dịp lễ mới với 12 phụ kiện độc quyền: Songkran, Ngày Trà Sữa, Lễ hội mùa hè';
 
   @override
   String get whatsNewLater => 'Để sau';

@@ -8,6 +8,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 
+import 'ad_bootstrap.dart';
 import 'ad_config.dart';
 import 'ad_service.dart';
 
@@ -65,6 +66,7 @@ class UnityAdService implements AdService {
 
   @override
   Future<RewardOutcome> showRewardedAd() async {
+    AdBootstrap.allow(); // người mới tự bấm xem quảng cáo: không chờ tới GĐ3 nữa.
     await _ready;
     if (_showing != null || !_loaded) {
       if (_showing == null) _load();

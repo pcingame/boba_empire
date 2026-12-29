@@ -6,7 +6,7 @@
 -- Idempotent. Độc lập với các file schema khác.
 --
 -- Chống gian lận: client KHÔNG ghi thẳng vào bảng (không có policy insert/update).
--- Mọi lần nộp đi qua `event_leaderboard_submit` (security definer) kiểm:
+-- Mọi lần nộp đi qua `event_leaderboard_submit` (security definer) kiểm:å
 --   1. dịp lễ có thật và đang diễn ra (giờ SERVER, không tin giờ máy),
 --   2. điểm không vượt tốc độ tối đa hợp lý (event_score_per_hour x số giờ đã trôi),
 --   3. điểm chỉ tăng (nộp bằng save cũ không đạp hạng).
@@ -46,6 +46,9 @@ as $$
     ('tet',        timestamptz '2027-01-30 00:00:00+00', timestamptz '2027-02-10 00:00:00+00'),
     ('valentine',  timestamptz '2027-02-10 00:00:00+00', timestamptz '2027-02-16 00:00:00+00'),
     ('womens_day', timestamptz '2027-03-04 00:00:00+00', timestamptz '2027-03-10 00:00:00+00'),
+    ('songkran',   timestamptz '2027-04-10 00:00:00+00', timestamptz '2027-04-18 00:00:00+00'),
+    ('tea_day',    timestamptz '2027-04-28 00:00:00+00', timestamptz '2027-05-05 00:00:00+00'),
+    ('summer',     timestamptz '2027-07-01 00:00:00+00', timestamptz '2027-07-11 00:00:00+00'),
     ('mid_autumn', timestamptz '2027-09-08 00:00:00+00', timestamptz '2027-09-18 00:00:00+00')
   ) as t(id, s, e)
   where id = p_festival;

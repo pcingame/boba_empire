@@ -18,6 +18,16 @@ class AdBootstrap {
   /// báo lỗi gì). Null ở nền tảng không có quảng cáo — `await null` vô hại.
   static Future<void>? ready;
 
+  static final Completer<void> _allowed = Completer<void>();
+
+  /// Người mới chơi được một lúc đã rồi mới khởi tạo quảng cáo: form đồng ý/theo dõi từng là thứ đầu tiên họ thấy khi mở
+  /// app. `main()` chờ Future này; [allow] mở nó (xem home_page.dart, và khi bấm xem quảng cáo).
+  static Future<void> get allowed => _allowed.future;
+
+  static void allow() {
+    if (!_allowed.isCompleted) _allowed.complete();
+  }
+
   static Future<void> initialize() async {
     // Đồng ý là yêu cầu pháp lý ở EEA/UK cho quảng cáo cá nhân hóa. Thu thập
     // trước; lỗi thì vẫn init để game không kẹt (test ad không cần consent).

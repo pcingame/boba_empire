@@ -463,6 +463,65 @@ class AppLocalizationsId extends AppLocalizations {
   String get festivalMidAutumn => 'Festival Pertengahan Musim Gugur';
 
   @override
+  String get accessoryWaterGun => 'Pistol Air';
+
+  @override
+  String get accessoryHibiscus => 'Kembang Sepatu';
+
+  @override
+  String get accessoryTukTuk => 'Tuk-tuk';
+
+  @override
+  String get accessoryGreatWave => 'Ombak Besar';
+
+  @override
+  String get accessoryGreenTea => 'Teh Hijau';
+
+  @override
+  String get accessoryIcedTea => 'Es Teh';
+
+  @override
+  String get accessoryFruitPunch => 'Es Buah';
+
+  @override
+  String get accessoryGoldenBoba => 'Boba Emas';
+
+  @override
+  String get accessoryVolleyball => 'Bola Voli';
+
+  @override
+  String get accessorySurfer => 'Peselancar';
+
+  @override
+  String get accessoryDolphin => 'Lumba-lumba';
+
+  @override
+  String get accessorySummerSun => 'Matahari Musim Panas';
+
+  @override
+  String get festivalSongkran => 'Festival Air Songkran';
+
+  @override
+  String get festivalTeaDay => 'Hari Bubble Tea';
+
+  @override
+  String get festivalSummer => 'Festival Musim Panas';
+
+  @override
+  String get todoLbReward => 'Hadiah top mingguan menunggu';
+
+  @override
+  String get todoDaily => 'Ada hadiah untuk diambil';
+
+  @override
+  String todoPrestige(String percent) {
+    return 'Prestise sekarang: +$percent% pendapatan permanen';
+  }
+
+  @override
+  String get todoBranch => 'Cabangmu punya hadiah untuk diambil';
+
+  @override
   String get dailyClaim => 'Ambil';
 
   @override
@@ -3976,24 +4035,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get whatsNewOffline =>
-      '💰 Perbaikan: Koin offline kadang tidak diterima saat membuka game lagi';
+  String get whatsNewTodo =>
+      '👉 Layar utama menyarankan hal terbaik untuk dilakukan, cukup satu ketukan';
 
   @override
-  String get whatsNewFirstCup =>
-      '🧋 Racik sesuai pesanan: panduan langkah demi langkah untuk gelas pertama';
+  String get whatsNewStage4 =>
+      '⭐ Tahap 4 jadi 5 kali lebih murah, dengan pengingat saat waktunya Prestise';
 
   @override
-  String get whatsNewFaster =>
-      '🚀 Awal lebih cepat: tahap 2 dan 3 lebih murah, misi awal lebih mudah';
-
-  @override
-  String get whatsNewBossAds =>
-      '👹 Bos harian: perbaikan jumlah sisa tayangan iklan yang salah';
-
-  @override
-  String get whatsNewSmooth =>
-      '✨ Ketukan gelas dan Mutiara Jatuh: efek lebih rapi, langkah terakhir terlihat utuh';
+  String get whatsNewFestivals =>
+      '🎉 Segera hadir 3 festival baru dengan 12 aksesori eksklusif: Songkran, Hari Bubble Tea, dan Festival Musim Panas';
 
   @override
   String get whatsNewLater => 'Nanti';

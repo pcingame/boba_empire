@@ -70,6 +70,9 @@ void main() {
       'tet': DateTime.utc(2027, 2, 6),
       'valentine': DateTime.utc(2027, 2, 14),
       'womens_day': DateTime.utc(2027, 3, 8),
+      'songkran': DateTime.utc(2027, 4, 13),
+      'tea_day': DateTime.utc(2027, 4, 30),
+      'summer': DateTime.utc(2027, 7, 4),
       'mid_autumn': DateTime.utc(2027, 9, 15),
     };
     test('mỗi dịp bao trùm đúng ngày lễ chính của nó', () {

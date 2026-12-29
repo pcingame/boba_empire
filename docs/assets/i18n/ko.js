@@ -129,6 +129,9 @@
   "tet": "설날",
   "valentine": "발렌타인데이",
   "womens_day": "여성의 날",
+  "songkran": "송끄란 물 축제",
+  "tea_day": "버블티의 날",
+  "summer": "여름 축제",
   "mid_autumn": "추석"
  },
  "faqLead": "자주 묻는 질문",

@@ -126,6 +126,9 @@ const Map<String, List<int>> festivalRecipeIds = {
   'tet': [11, 15, 36], // mật ong, dừa, cam quế
   'valentine': [13, 9, 10], // dâu, chocolate, caramel
   'womens_day': [40, 28, 13], // vải hoa hồng, trà dâu, dâu
+  'songkran': [4, 5, 29], // Thái xanh, Thái đỏ, xoài
+  'tea_day': [1, 2, 3], // hồng trà, lục trà, ô long
+  'summer': [34, 30, 21], // dưa hấu, dứa, đào
   'mid_autumn': [6, 11, 3], // đường đen, mật ong, ô long (vị bánh trung thu)
 };
 

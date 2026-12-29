@@ -41,7 +41,7 @@ Future<ProviderContainer> _pump(
   bool adsRemoved = false,
   _Ads? ads,
   Locale locale = const Locale('vi'),
-  Size size = const Size(400, 12800),
+  Size size = const Size(400, 13800),
   double textScale = 1.0,
 }) async {
   tester.view.physicalSize = size * 2;

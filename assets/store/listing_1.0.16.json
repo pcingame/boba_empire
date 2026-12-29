@@ -1,0 +1,82 @@
+{
+  "vi": {
+    "name": "Đế Chế Trà Sữa",
+    "subtitle": "Idle tycoon mở quán trà sữa",
+    "keywords": "boba,trân châu,matcha,phô mai,trà trái cây,cafe,kinh doanh,pha chế,thư giãn,offline,xếp hình",
+    "promo": "Chạm để pha trà, nâng cấp từ xe đẩy thành đế chế và kiếm Xu cả khi thoát game. 18 giai đoạn, ghép 3, cốt truyện có lựa chọn và nhiều dịp lễ mới.",
+    "whatsNew": "vi",
+    "description": "vi"
+  },
+  "en-US": {
+    "name": "Boba Empire: Idle Tycoon",
+    "subtitle": "Grow your bubble tea shop",
+    "promo": "Tap to brew, upgrade your cart and grow a bubble tea empire that keeps earning while you are away. 18 stages, match-3, a story with real choices and new festivals.",
+    "whatsNew": "en",
+    "description": "en",
+    "keywords": "clicker,incremental,milk,cafe,drink,maker,cooking,match 3,cute,cozy,offline,relaxing,tap,money"
+  },
+  "en-GB": {
+    "name": "Boba Empire: Idle Tycoon",
+    "subtitle": "Grow your bubble tea shop",
+    "promo": "Tap to brew, upgrade your cart and grow a bubble tea empire that keeps earning while you are away. 18 stages, match-3, a story with real choices and new festivals.",
+    "whatsNew": "en",
+    "description": "en",
+    "keywords": "clicker,incremental,milk,cafe,barista,simulator,matcha,pearl,tapioca,match 3,offline,story,tap"
+  },
+  "es-MX": {
+    "name": "Boba Empire: Idle Tycoon",
+    "subtitle": "Tu tienda de bubble tea",
+    "keywords": "te,leche,perlas,cafe,cafeteria,negocio,clicker,incremental,simulador,dinero,relajante,offline,matcha",
+    "promo": "Toca para preparar, mejora tu carrito y crea un imperio de bubble tea que gana dinero aunque no estés. 18 etapas, match-3, historia con decisiones y nuevos festivales.",
+    "whatsNew": "es",
+    "description": "es"
+  },
+  "es-ES": {
+    "name": "Boba Empire: Idle Tycoon",
+    "subtitle": "Tu tienda de bubble tea",
+    "keywords": "te,leche,perlas,cafe,cafeteria,negocio,clicker,incremental,simulador,dinero,relajante,offline,matcha",
+    "promo": "Toca para preparar, mejora tu carrito y crea un imperio de bubble tea que gana dinero aunque no estés. 18 etapas, match-3, historia con decisiones y nuevos festivales.",
+    "whatsNew": "es",
+    "description": "es"
+  },
+  "pt-BR": {
+    "name": "Boba Empire: Idle Tycoon",
+    "subtitle": "Sua loja de bubble tea",
+    "keywords": "cha,leite,perolas,cafe,cafeteria,negocio,clicker,incremental,simulador,dinheiro,relaxante,offline",
+    "promo": "Toque para preparar, melhore seu carrinho e crie um império de bubble tea que ganha mesmo com você fora. 18 etapas, match-3, história com escolhas e novos festivais.",
+    "whatsNew": "pt",
+    "description": "pt"
+  },
+  "pt-PT": {
+    "name": "Boba Empire: Idle Tycoon",
+    "subtitle": "Sua loja de bubble tea",
+    "keywords": "cha,leite,perolas,cafe,cafeteria,negocio,clicker,incremental,simulador,dinheiro,relaxante,offline",
+    "promo": "Toque para preparar, melhore seu carrinho e crie um império de bubble tea que ganha mesmo com você fora. 18 etapas, match-3, história com escolhas e novos festivais.",
+    "whatsNew": "pt",
+    "description": "pt"
+  },
+  "id": {
+    "name": "Boba Empire: Idle Tycoon",
+    "subtitle": "Bangun kedai bubble tea",
+    "keywords": "teh,susu,mutiara,kafe,bisnis,clicker,simulator,uang,santai,offline,minuman,matcha,jualan,warung,lucu",
+    "promo": "Ketuk untuk meracik, tingkatkan gerobakmu, dan bangun kerajaan bubble tea yang tetap menghasilkan saat kamu pergi. 18 tahap, match-3, cerita, dan festival baru.",
+    "whatsNew": "id",
+    "description": "id"
+  },
+  "th": {
+    "name": "Boba Empire: ไอเดิลไทคูน",
+    "subtitle": "เปิดร้านชานมไข่มุก",
+    "keywords": "idle,tycoon,clicker,คาเฟ่,เกมร้านค้า,ธุรกิจ,ชงชา,มัทฉะ,เครื่องดื่ม,ออฟไลน์,จับคู่,น่ารัก,ผ่อนคลาย",
+    "promo": "แตะเพื่อชงชา อัปเกรดรถเข็นให้เป็นอาณาจักรชานม ร้านยังหาเงินให้แม้คุณไม่ได้เล่น 18 ด่าน เกมจับคู่ 3 เนื้อเรื่องที่เลือกได้ และเทศกาลใหม่",
+    "whatsNew": "th",
+    "description": "th"
+  },
+  "ko": {
+    "name": "보바 엠파이어: 버블티 타이쿤",
+    "subtitle": "방치형 버블티 가게 키우기",
+    "keywords": "밀크티,카페,클리커,음료,경영,시뮬레이션,오프라인,매치3,힐링,귀여운,말차,펄,장사,돈벌기,스토리",
+    "promo": "탭해서 버블티를 만들고 포장마차를 제국으로 키워 보세요. 자리를 비워도 수입이 쌓여요. 18단계, 3매치, 선택이 있는 스토리, 새로운 축제까지.",
+    "whatsNew": "ko",
+    "description": "ko"
+  }
+}

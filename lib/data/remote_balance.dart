@@ -46,6 +46,13 @@ class RemoteBalance {
       min: 1000,
       max: 1e7,
     ),
+    'stage4UnlockCost': (
+      read: () => Balance.stages[3].unlockCost,
+      write: (v) => Balance.stages[3] =
+          StageConfig(stage: 4, name: Balance.stages[3].name, unlockCost: v),
+      min: 100000,
+      max: 1e9,
+    ),
     'progressiveUi': (
       read: () => Balance.progressiveUi,
       write: (v) => Balance.progressiveUi = v,

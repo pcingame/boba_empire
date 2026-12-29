@@ -593,12 +593,12 @@ class Balance {
   ///
   /// GĐ2 = 300 (trước 2.000): số liệu 2026-12 cho thấy 63% người mới không qua nổi GĐ1, phần lớn nghỉ trước 3 phút.
   /// GĐ3 = 100.000 (trước 500.000) để GĐ2 không thành chỗ kẹt mới: ~13 phút → ~6,5 phút theo mô phỏng.
-  /// Không const vì giá GĐ2/GĐ3 chỉnh được từ xa (`stage2UnlockCost`, `stage3UnlockCost` trong remote_balance.dart).
+  /// Không const vì giá GĐ2/GĐ3 chỉnh được từ xa (`stage2UnlockCost`…`stage4UnlockCost` trong remote_balance.dart).
   static final List<StageConfig> stages = [
     const StageConfig(stage: 1, name: 'Xe đẩy vỉa hè', unlockCost: 0),
     const StageConfig(stage: 2, name: 'Kiosk cửa hàng nhỏ', unlockCost: 300),
     const StageConfig(stage: 3, name: 'Chuỗi cafe sang trọng', unlockCost: 100000),
-    const StageConfig(stage: 4, name: 'Xưởng trà sữa nướng', unlockCost: 50000000),
+    const StageConfig(stage: 4, name: 'Xưởng trà sữa nướng', unlockCost: 10000000),
     const StageConfig(stage: 5, name: 'Nhà máy phô mai tươi', unlockCost: 5000000000),
     const StageConfig(stage: 6, name: 'Đế chế toàn cầu', unlockCost: 500000000000),
     const StageConfig(
