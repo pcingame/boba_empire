@@ -71,6 +71,14 @@ android {
     }
 }
 
+// Bản release chỉ build cho ARM (--target-platform ở android-release.yml), nhưng thư viện của plugin vẫn kèm x86_64: máy x86 sẽ
+// chọn thư mục đó rồi văng vì thiếu libflutter.so. Bỏ hẳn; bản debug giữ nguyên để chạy máy ảo.
+androidComponents {
+    onVariants(selector().withBuildType("release")) {
+        it.packaging.jniLibs.excludes.add("lib/x86_64/**")
+    }
+}
+
 flutter {
     source = "../.."
 }

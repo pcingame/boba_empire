@@ -84,7 +84,8 @@ jobs:
           # Thiếu tài khoản ngân hàng thì Shop ẩn nút mua — chặn ngay ở đây.
           python3 -c "import json; d=json.load(open('dart_defines.android.json')); assert all(d.get(k) for k in ('BANK_ID','BANK_ACCOUNT','BANK_NAME')), 'thiếu BANK_*'"
 
-      - run: flutter build apk --release --dart-define-from-file=dart_defines.android.json
+      # Bỏ x86_64 (chỉ máy ảo dùng): APK nhẹ đi khoảng 27 MB.
+      - run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define-from-file=dart_defines.android.json
 
       - name: Kiểm tra chữ ký APK đúng keystore
         run: |
