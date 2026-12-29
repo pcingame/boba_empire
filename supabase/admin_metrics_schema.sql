@@ -16,7 +16,7 @@ stable
 set search_path = public
 as $$
 with ev as (
-  select device_id, event, props,
+  select id, device_id, event, props,
          (created_at at time zone 'Asia/Ho_Chi_Minh')::date as d
   from analytics_events
 ),
@@ -55,6 +55,24 @@ funnel as (  -- máy mới trong cửa sổ: tới giai đoạn cao nhất nào,
   where d0 > t - p_days
   group by 1
 ),
+first_steps as (  -- máy mới theo phiên bản + nền tảng lúc cài (sự kiện có `v` từ bản 1.0.16): rơi ở bước nào của phiên đầu
+  select f.v, f.os,
+         count(*) as devices,
+         count(*) filter (where exists (select 1 from ev e where e.device_id = f.device_id and e.event = 'first_tap')) as tapped,
+         count(*) filter (where exists (select 1 from ev e where e.device_id = f.device_id and e.event = 'first_buy')) as bought,
+         count(*) filter (where exists (select 1 from ev e where e.device_id = f.device_id and e.event = 'tutorial_done')) as tutorial,
+         count(*) filter (where v2.max_stage >= 2) as stage2,
+         count(*) filter (where v2.max_stage >= 4) as stage4,
+         count(*) filter (where c.d0 <= today.t - 1) as d1_eligible,
+         count(*) filter (where c.r1 and c.d0 <= today.t - 1) as d1
+  from (select distinct on (e.device_id) e.device_id, e.props->>'v' as v, e.props->>'os' as os
+        from ev e join cohort using (device_id)
+        where e.event = 'session_start' and e.d = cohort.d0
+        order by e.device_id, e.id) f
+  join dev v2 using (device_id) join cohort c using (device_id), today
+  where f.v is not null
+  group by f.v, f.os
+),
 active as (
   select count(distinct device_id) as n from ev, today where d > t - p_days
 ),
@@ -80,6 +98,7 @@ select jsonb_build_object(
   'sessions', (select n from sessions),
   'retention', coalesce((select jsonb_agg(r order by week) from retention r), '[]'),
   'funnel', coalesce((select jsonb_agg(f order by stage) from funnel f), '[]'),
+  'first_steps', coalesce((select jsonb_agg(s order by v desc, os) from first_steps s), '[]'),
   'features', coalesce((select jsonb_agg(x order by devices desc) from features x), '[]')
 );
 $$;

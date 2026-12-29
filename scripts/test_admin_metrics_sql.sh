@@ -35,6 +35,23 @@ insert into analytics_events (device_id, event, props, created_at) values
 insert into analytics_events (device_id, event, props, created_at) values
   ('d', 'session_start', '{"stage":9}', at_day(60)),
   ('d', 'session_start', '{"stage":9}', at_day(3));
+-- e: mới 5 ngày trước ở 1.0.16 iOS, chạm + mua + lên GĐ2, quay lại hôm sau ở bản mới hơn (vẫn tính theo bản lúc cài).
+-- f: cùng bản, chỉ chạm rồi bỏ.
+insert into analytics_events (device_id, event, props, created_at) values
+  ('e', 'session_start', '{"stage":1,"v":"1.0.16","os":"iOS"}', at_day(5)),
+  ('e', 'first_tap', '{"v":"1.0.16","os":"iOS"}', at_day(5)),
+  ('e', 'first_buy', '{"v":"1.0.16","os":"iOS"}', at_day(5)),
+  ('e', 'stage_reached', '{"stage":2,"v":"1.0.16","os":"iOS"}', at_day(5)),
+  ('e', 'session_start', '{"stage":2,"v":"1.0.17","os":"iOS"}', at_day(4)),
+  ('f', 'session_start', '{"stage":1,"v":"1.0.16","os":"iOS"}', at_day(5)),
+  ('f', 'first_tap', '{"v":"1.0.16","os":"iOS"}', at_day(5));
+do $$
+declare s jsonb := admin_metrics(30)->'first_steps';
+begin
+  if s <> '[{"v":"1.0.16","os":"iOS","devices":2,"tapped":2,"bought":1,"tutorial":0,"stage2":1,"stage4":0,"d1_eligible":2,"d1":1}]'::jsonb
+    then raise exception 'FAIL first_steps %', s; end if;
+end $$;
+delete from analytics_events where device_id in ('e', 'f');
 
 do $$
 declare m jsonb := admin_metrics(30);

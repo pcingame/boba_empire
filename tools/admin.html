@@ -204,6 +204,11 @@
           var row = { 'GĐ': f.stage || '?', 'tới được': left + ' (' + pct(left, total) + ')', 'dừng ở đây': f.devices, 'đã bỏ': f.churned + ' (' + pct(f.churned, f.devices) + ')' };
           left -= f.devices; return row;
         })));
+        out.appendChild(el('h2', { text: 'Phiên đầu theo phiên bản (từ 1.0.16)' }));
+        out.appendChild(dataTable(['bản', 'máy mới', 'chạm', 'mua', 'xong hướng dẫn', 'GĐ2', 'GĐ4', 'D1'], (m.first_steps || []).map(function (s) {
+          function c(n) { return n + ' (' + pct(n, s.devices) + ')'; }
+          return { 'bản': s.v + ' ' + s.os, 'máy mới': s.devices, 'chạm': c(s.tapped), 'mua': c(s.bought), 'xong hướng dẫn': c(s.tutorial), 'GĐ2': c(s.stage2), 'GĐ4': c(s.stage4), D1: pct(s.d1, s.d1_eligible) + ' (' + s.d1 + '/' + s.d1_eligible + ')' };
+        })));
         out.appendChild(el('h2', { text: 'Độ phủ tính năng' }));
         out.appendChild(el('p', { class: 'muted', text: '% máy hoạt động từng phát sinh sự kiện. Tính năng không có sự kiện riêng (Đấu Trường, Trân Châu Rơi chơi đơn…) không hiện ở đây.' }));
         out.appendChild(dataTable(['sự kiện', 'máy', '% máy', 'lượt'], m.features.map(function (x) {
