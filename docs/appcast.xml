@@ -9,16 +9,14 @@
   <channel>
     <title>Boba Empire Android</title>
     <item>
-      <title>1.0.15</title>
-      <description>Mới: DỄ CHƠI HƠN, SỬA LỖI XU NGOẠI TUYẾN!
+      <title>1.0.16</title>
+      <description>Mới: MÀN CHÍNH CHỈ VIỆC, GIAI ĐOẠN 4 RẺ HƠN!
 
-• Sửa lỗi mở lại game có lúc không nhận được Xu ngoại tuyến
-• Pha theo đơn: chỉ dẫn từng bước cho ly đầu tiên
-• Đầu game nhanh hơn: giai đoạn 2 và 3 mở rẻ hơn, nhiệm vụ đầu dễ hơn
-• Boss ngày: sửa số lượt xem quảng cáo còn lại hiện sai
-• Chạm ly và Trân Châu Rơi: hiệu ứng gọn hơn, xem trọn nước cuối</description>
-      <pubDate>Mon, 28 Dec 2026 18:24:23 GMT</pubDate>
-      <enclosure url="https://bobaempiregame.com/android.html" sparkle:version="1.0.15" sparkle:os="android" />
+• Màn chính gợi ý việc đáng làm nhất, chạm là tới ngay
+• Giai đoạn 4 mở rẻ hơn 5 lần, có lời nhắc khi nên Nhượng quyền
+• Sắp tới có 3 dịp lễ mới với 12 phụ kiện độc quyền: Songkran, Ngày Trà Sữa, Lễ hội mùa hè</description>
+      <pubDate>Fri, 01 Jan 2027 05:31:33 GMT</pubDate>
+      <enclosure url="https://bobaempiregame.com/android.html" sparkle:version="1.0.16" sparkle:os="android" />
     </item>
   </channel>
 </rss>
